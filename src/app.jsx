@@ -14,6 +14,17 @@
             'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />',
             'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" />',
             'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /> <path d="M7 2v20" /> <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />',
+            'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" />',
+            'search': '<circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" />',
+            'timer': '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />',
+            'arrow-left-right': '<path d="M8 3 4 7l4 4" /> <path d="M4 7h16" /> <path d="m16 21 4-4-4-4" /> <path d="M20 17H4" />',
+            'chevron-up': '<path d="m18 15-6-6-6 6" />',
+            'chevron-down': '<path d="m6 9 6 6 6-6" />',
+            'chevron-left': '<path d="m15 18-6-6 6-6" />',
+            'plus': '<path d="M5 12h14" /> <path d="M12 5v14" />',
+            'settings': '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" />',
+            'circle': '<circle cx="12" cy="12" r="10" />',
+            'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /> <polyline points="16 7 22 7 22 13" />',
             'x': '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />'
         };
         const Icon = ({ name, className }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[name] || '' }} />;
@@ -24,6 +35,7 @@
 
         // Every colour in the UI comes from these tokens (CSS variables), so a theme changes the whole app.
         const THEMES = {
+            command:  { name: 'Command',        bg: '#0B0F14', bg2: '#111820', card: '#111820', elevated: '#18212B', line: '#293441', accent: '#4C9AFF', accentHover: '#7BB6FF', ink: '#E8EDF3', muted: '#8995A3', onAccent: '#0B0F14' },
             fitbod:   { name: 'Fitbod Black',   bg: '#000000', bg2: '#0B0B0D', card: '#1C1C1E', elevated: '#2A2A2D', line: '#27272A', accent: '#2F7BFF', accentHover: '#5A95FF', ink: '#FFFFFF', muted: '#A1A1AA', onAccent: '#FFFFFF' },
             ember:    { name: 'Stealth Ember',  bg: '#0A0A0B', bg2: '#101012', card: '#161618', elevated: '#1F1F22', line: '#2C2C31', accent: '#FF4D1F', accentHover: '#FF6B3D', ink: '#F5F5F4', muted: '#9C9CA4', onAccent: '#0A0A0B' },
             steel:    { name: 'Steel Blue',     bg: '#090B0E', bg2: '#0F1317', card: '#151A20', elevated: '#1D242C', line: '#2A333D', accent: '#4DB8FF', accentHover: '#7FCBFF', ink: '#F1F5F9', muted: '#94A3B3', onAccent: '#06121C' },
@@ -31,7 +43,7 @@
             blood:    { name: 'Blood Red',      bg: '#0B0909', bg2: '#121010', card: '#191515', elevated: '#232020', line: '#352E2E', accent: '#F0343C', accentHover: '#FF5A60', ink: '#FAF5F5', muted: '#A39A9A', onAccent: '#FFFFFF' },
             gold:     { name: 'Titan Gold',     bg: '#0B0A08', bg2: '#12110E', card: '#181612', elevated: '#22201A', line: '#35322A', accent: '#E0A526', accentHover: '#F0BC45', ink: '#FBF8F1', muted: '#A39E92', onAccent: '#140E02' }
         };
-        const DEFAULT_THEME = 'fitbod';
+        const DEFAULT_THEME = 'command';
         const LEGACY_THEME_KEYS = { blue: 'ember', emerald: 'steel', crimson: 'blood', gold: 'gold', violet: 'graphite' }; // keys from earlier versions
         const resolveTheme = (k) => (THEMES[k] ? k : (LEGACY_THEME_KEYS[k] || DEFAULT_THEME));
         const hexToRgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ');
@@ -42,6 +54,14 @@
             Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(`--c-${k}`, hexToRgb(v)));
             const meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', t.bg);
+        };
+
+        // One-time move to the Command look for devices still on an older default (Fitbod Black / Stealth Ember); later choices are kept.
+        const SKIN_VERSION = 'command1';
+        const startTheme = () => {
+            const t = resolveTheme(STORED.selectedTheme);
+            let moved = false; try { moved = localStorage.getItem('stronger_skin') === SKIN_VERSION; } catch (e) { /* ignore */ }
+            return !moved && (t === 'ember' || t === 'fitbod') ? 'command' : t;
         };
 
         const INITIAL_WORKOUT_LOGS = []; // history starts empty; nothing is pre-filled
@@ -76,8 +96,8 @@
                         {m.level && <span className="px-2 py-0.5 rounded-md bg-th-bg border border-th-line">{m.level}</span>}
                     </div>
                     <div className="flex items-center justify-between text-[11px]">
-                        {isActive ? <span className="font-bold text-[#31D583]">● Active program</span> : <span className="text-th-muted">Level, focus &amp; equipment: unspecified in source</span>}
-                        {flagged > 0 && <span className="text-[#F59E0B] font-semibold">⚠ {flagged} to review</span>}
+                        {isActive ? <span className="font-bold text-[#31D583] inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#31D583]"></span>Active program</span> : <span className="text-th-muted">Level, focus &amp; equipment: unspecified in source</span>}
+                        {flagged > 0 && <span className="text-[#F59E0B] font-semibold inline-flex items-center gap-1"><Icon name="alert-triangle" className="w-3.5 h-3.5 shrink-0" /> {flagged} to review</span>}
                     </div>
                 </button>
             );
@@ -92,7 +112,7 @@
             const m = program.metadata;
             return (
                 <div className="space-y-4">
-                    <button onClick={onBack} className="min-h-[44px] text-xs font-bold text-th-accent">‹ Program Library</button>
+                    <button onClick={onBack} className="min-h-[44px] text-xs font-bold text-th-accent inline-flex items-center gap-1"><Icon name="chevron-left" className="w-4 h-4" /> Program Library</button>
                     <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
                             <h2 className="text-lg font-black text-white leading-snug">{program.name}</h2>
@@ -107,7 +127,7 @@
                     {program.flags.length > 0 && (
                         <div className="bg-[#F59E0B]/10 border border-[#F59E0B]/30 rounded-xl p-3 space-y-2">
                             <button onClick={() => setShowFlags(!showFlags)} className="w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-[#F59E0B]">
-                                <span>⚠ {program.flags.length} item(s) flagged for review</span><span>{showFlags ? '▲' : '▼'}</span>
+                                <span className="inline-flex items-center gap-1.5"><Icon name="alert-triangle" className="w-3.5 h-3.5 shrink-0" /> {program.flags.length} item(s) flagged for review</span><Icon name={showFlags ? 'chevron-up' : 'chevron-down'} className="w-4 h-4" />
                             </button>
                             {showFlags && program.flags.map((f, i) => (
                                 <div key={i} className="text-[11px] text-th-ink leading-snug">{f.page ? <span className="text-th-muted">p.{f.page} · </span> : f.ref ? <span className="text-th-muted">{f.ref} · </span> : null}{f.msg}</div>
@@ -130,7 +150,7 @@
                             {d.exercises.map(e => (
                                 <div key={e.order} className="border-t border-th-line pt-2.5 space-y-1">
                                     <div className="flex items-start justify-between gap-2">
-                                        <div className="text-base font-black text-white leading-snug"><span className="text-th-accent mr-1.5">{e.order}.</span>{e.name}{e.flags.length > 0 && <span className="ml-1.5 text-[#F59E0B]">⚠</span>}</div>
+                                        <div className="text-base font-black text-white leading-snug"><span className="text-th-accent mr-1.5">{e.order}.</span>{e.name}{e.flags.length > 0 && <span className="ml-1.5 text-[#F59E0B]"><Icon name="alert-triangle" className="w-4 h-4 inline -mt-1" /></span>}</div>
                                         <div className="text-xs font-bold text-white tabular-nums shrink-0">{e.workingSets ?? '?'} × {e.reps ?? '?'}</div>
                                     </div>
                                     <div className="text-[11px] text-th-muted">
@@ -139,18 +159,18 @@
                                     {e.technique && <div className="text-[11px] font-semibold text-[#F59E0B]">Last-set technique: {e.technique}</div>}
                                     {e.notes && <div className="text-[11px] text-th-ink/80 leading-snug">{e.notes}</div>}
                                     {e.sourceSubstitutions && e.sourceSubstitutions.length > 0 && !e.sourceGuidance && <div className="text-[10px] text-th-muted">Substitutes in source: {e.sourceSubstitutions.join(' · ')}</div>}
-                                    {e.videoUrl && <a href={e.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-[11px] font-semibold text-th-accent">▶ Technique video (from the source)</a>}
+                                    {e.videoUrl && <a href={e.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-[11px] font-semibold text-th-accent inline-flex items-center gap-1"><Icon name="play" className="w-3 h-3 shrink-0" /> Technique video (from the source)</a>}
                                 </div>
                             ))}
                         </div>
                     ))}
                     {program.instructions.length > 0 && (
                         <div className="space-y-2">
-                            <button onClick={() => setShowInstr(!showInstr)} className="w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-white"><span>Instructions from the source ({program.instructions.length} {program.source.kind === 'spreadsheet' ? 'notes' : 'pages'})</span><span className="text-th-muted">{showInstr ? '▲' : '▼'}</span></button>
+                            <button onClick={() => setShowInstr(!showInstr)} className="w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-white"><span>Instructions from the source ({program.instructions.length} {program.source.kind === 'spreadsheet' ? 'notes' : 'pages'})</span><span className="text-th-muted"><Icon name={showInstr ? 'chevron-up' : 'chevron-down'} className="w-4 h-4 inline" /></span></button>
                             {showInstr && program.instructions.map((sec, si) => (
                                 <div key={si} className="bg-th-card border border-th-line rounded-xl">
                                     <button onClick={() => setOpenSection(openSection === si ? null : si)} className="w-full min-h-[44px] px-4 flex items-center justify-between text-left text-xs font-bold text-white">
-                                        <span className="truncate">{sec.title || sec.lines[0]}</span><span className="text-th-muted ml-2 shrink-0">{sec.page ? `p.${sec.page} ` : ''}{openSection === si ? '▲' : '▼'}</span>
+                                        <span className="truncate">{sec.title || sec.lines[0]}</span><span className="text-th-muted ml-2 shrink-0">{sec.page ? `p.${sec.page} ` : ''}<Icon name={openSection === si ? 'chevron-up' : 'chevron-down'} className="w-4 h-4 inline" /></span>
                                     </button>
                                     {openSection === si && <div className="px-3 pb-3 text-[11px] text-th-ink/80 leading-relaxed whitespace-pre-line">{sec.lines.join('\n')}</div>}
                                 </div>
@@ -212,7 +232,7 @@
                     <div className="bg-th-card border-t border-th-line rounded-t-3xl max-w-lg w-full p-4 space-y-4 max-h-[88dvh] overflow-y-auto safe-bottom">
                         <div className="flex items-center justify-between">
                             <h3 className="text-sm font-bold text-white">Start: {program.name}</h3>
-                            <button onClick={onCancel} aria-label="Close" className="min-w-[44px] min-h-[44px] text-th-muted">✕</button>
+                            <button onClick={onCancel} aria-label="Close" className="min-w-[44px] min-h-[44px] text-th-muted flex items-center justify-center"><Icon name="x" className="w-4 h-4" /></button>
                         </div>
                         <div>
                             <label className="text-[11px] text-th-muted block mb-1">Start date</label>
@@ -287,9 +307,9 @@
                     )}
                     <div className="bg-th-card border border-th-line rounded-xl p-3">
                         <div className="flex items-center justify-between mb-2">
-                            <button aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="min-w-[44px] min-h-[44px] text-white text-lg">‹</button>
+                            <button aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="min-w-[44px] min-h-[44px] text-white flex items-center justify-center"><Icon name="chevron-left" className="w-5 h-5" /></button>
                             <div className="text-sm font-bold text-white">{month.toLocaleString(undefined, { month: 'long', year: 'numeric' })}</div>
-                            <button aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="min-w-[44px] min-h-[44px] text-white text-lg">›</button>
+                            <button aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="min-w-[44px] min-h-[44px] text-white flex items-center justify-center"><Icon name="chevron-right" className="w-5 h-5" /></button>
                         </div>
                         <div className="grid grid-cols-7 text-center text-[10px] text-th-muted mb-1">{WEEKDAYS.map(w => <div key={w}>{w}</div>)}</div>
                         <div className="grid grid-cols-7 gap-1">
@@ -357,7 +377,7 @@
                     <div className="bg-th-card border-t border-th-line rounded-t-3xl max-w-lg w-full p-4 space-y-4 max-h-[88dvh] overflow-y-auto safe-bottom">
                         <div className="flex items-center justify-between">
                             <h3 className="text-sm font-bold text-white">Substitute exercise</h3>
-                            <button onClick={onClose} aria-label="Close" className="min-w-[44px] min-h-[44px] text-th-muted">✕</button>
+                            <button onClick={onClose} aria-label="Close" className="min-w-[44px] min-h-[44px] text-th-muted flex items-center justify-center"><Icon name="x" className="w-4 h-4" /></button>
                         </div>
                         <div className="bg-th-bg border border-th-line rounded-xl p-3 text-[11px] space-y-0.5">
                             <div className="text-th-muted">Prescribed (stays on record)</div>
@@ -563,9 +583,9 @@
             const [activeNav, setActiveNav] = useState('Home');
             // One-time move to the new default look (Stealth Ember was the old default); later choices are kept.
             const [selectedTheme, setSelectedTheme] = useState(() => {
-                let moved = false; try { moved = localStorage.getItem('stronger_skin') === 'fitbod1'; localStorage.setItem('stronger_skin', 'fitbod1'); } catch (e) { /* ignore */ }
-                const t = resolveTheme(STORED.selectedTheme);
-                return !moved && t === 'ember' ? 'fitbod' : t;
+                const t = startTheme();
+                try { localStorage.setItem('stronger_skin', SKIN_VERSION); } catch (e) { /* ignore */ }
+                return t;
             });
             useEffect(() => { applyTheme(selectedTheme); }, [selectedTheme]);
 
@@ -849,7 +869,7 @@
                 const placeholderWeight = (st, setIdx) => (st.type === 'working' && lastSets.length ? String(lastSets[Math.min(workIdx(setIdx), lastSets.length - 1)].weight || userSettings.unit) : userSettings.unit);
                 const fillLast = () => item.sets.forEach((st, i) => { if (st.type === 'working' && st.weight === '' && lastSets.length) updateSet(exIdx, i, { weight: String(lastSets[Math.min(workIdx(i), lastSets.length - 1)].weight || '') }); });
                 const canAddWarm = !!pr.warmupText && !pr.warmupSets; // warm-ups given as a range: you decide how many
-                const addWarmBtn = <button onClick={() => addSet(exIdx, 'warmup')} className="w-full min-h-[44px] rounded-xl border border-dashed border-th-line text-xs font-bold text-th-muted">＋ Add warm-up set</button>;
+                const addWarmBtn = <button onClick={() => addSet(exIdx, 'warmup')} className="w-full min-h-[44px] rounded-xl border border-dashed border-th-line text-xs font-bold text-th-muted"><Icon name="plus" className="w-4 h-4 inline -mt-0.5 mr-1" />Add warm-up set</button>;
                 const tech = pr.technique || '';
                 const holdSec = (tech.match(/static hold[^0-9]*(\d+)\s*sec/i) || [])[1];
                 const dropPct = (tech.match(/(\d+)\s*%/) || [])[1];
@@ -863,25 +883,25 @@
                                 <h3 className="text-xl font-black text-white leading-tight mt-0.5">{display}</h3>
                                 {item.substitution && <div className="text-[10px] text-[#F59E0B]">Your substitution · prescribed: {item.name}</div>}
                             </div>
-                            <button onClick={() => setSubModalIdx(exIdx)} aria-label="Substitute exercise" className="min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-th-muted text-base shrink-0">⇄</button>
+                            <button onClick={() => setSubModalIdx(exIdx)} aria-label="Substitute exercise" className="min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-th-muted text-base shrink-0"><Icon name="arrow-left-right" className="w-4 h-4 mx-auto" /></button>
                         </div>
                         <div className="bg-th-bg border border-th-line rounded-xl p-2.5 text-[11px] space-y-0.5">
                             <div className="text-th-muted uppercase text-[10px] font-bold tracking-wide">Prescribed by program</div>
                             <div className="text-white font-bold">{pr.workingSets ?? '?'} × {pr.reps ?? '?'}{pr.warmupText ? ` · ${pr.warmupText} warm-up` : pr.warmupSets ? ` · ${pr.warmupSets} warm-up` : ''} · {intensityLabel(pr.intensity)}{pr.rest ? ` · rest ${restLabel(pr.rest)}` : ''}</div>
                             {pr.technique && <div className="text-[#F59E0B] font-semibold">Last-set technique: {pr.technique}</div>}
                             {pr.notes && <div className="text-th-ink/80 leading-snug">{pr.notes}</div>}
-                            {pr.rest && pr.rest.maxSeconds && <button onClick={() => startRest(pr.rest.maxSeconds)} className="min-h-[44px] px-4 rounded-xl bg-th-elevated border border-th-line text-xs font-bold text-white">⏱ Start prescribed rest ({restLabel(pr.rest)})</button>}
+                            {pr.rest && pr.rest.maxSeconds && <button onClick={() => startRest(pr.rest.maxSeconds)} className="min-h-[44px] px-4 rounded-xl bg-th-elevated border border-th-line text-xs font-bold text-white inline-flex items-center justify-center gap-1.5"><Icon name="timer" className="w-3.5 h-3.5 shrink-0" /> Start prescribed rest ({restLabel(pr.rest)})</button>}
                             {(() => {
                                 // the link always belongs to the exercise you are actually doing (prescribed or substituted)
                                 const subOpt = item.substitution ? (pr.substitutionOptions || []).find(o => normName(o.name) === normName(item.substitution.name)) : null;
                                 const url = item.substitution ? (subOpt && subOpt.url) : pr.videoUrl;
                                 const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(display + ' exercise form')}`;
                                 return url
-                                    ? <a href={url} target="_blank" rel="noopener noreferrer" className="block text-[11px] font-bold text-th-accent min-h-[44px] leading-[44px]">▶ Technique video{item.substitution ? `: ${display}` : ''}</a>
-                                    : <a href={search} target="_blank" rel="noopener noreferrer" className="block text-[11px] font-bold text-th-muted min-h-[44px] leading-[44px]">🔎 Find a video for {display} on YouTube</a>;
+                                    ? <a href={url} target="_blank" rel="noopener noreferrer" className="block text-[11px] font-bold text-th-accent min-h-[44px] leading-[44px]"><Icon name="play" className="w-3 h-3 inline -mt-0.5 mr-1" />Technique video{item.substitution ? `: ${display}` : ''}</a>
+                                    : <a href={search} target="_blank" rel="noopener noreferrer" className="block text-[11px] font-bold text-th-muted min-h-[44px] leading-[44px]"><Icon name="search" className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />Find a video for {display} on YouTube</a>;
                             })()}
-                            {!item.substitution && equipmentFor(item.name) && !ownedEquipment.includes(equipmentFor(item.name)) && <div className="text-[#F59E0B]">⚠ May need {equipmentFor(item.name)} (not in your equipment list) — tap ⇄ to substitute</div>}
-                            {pr.flags.length > 0 && <div className="text-[#F59E0B]">⚠ Uncertain extraction — check {pr.page ? `PDF p.${pr.page}` : pr.ref}</div>}
+                            {!item.substitution && equipmentFor(item.name) && !ownedEquipment.includes(equipmentFor(item.name)) && <div className="text-[#F59E0B] flex items-start gap-1.5"><Icon name="alert-triangle" className="w-3.5 h-3.5 shrink-0 mt-0.5" /> <span>May need {equipmentFor(item.name)} (not in your equipment list) — tap the swap button to substitute</span></div>}
+                            {pr.flags.length > 0 && <div className="text-[#F59E0B] flex items-start gap-1.5"><Icon name="alert-triangle" className="w-3.5 h-3.5 shrink-0 mt-0.5" /> <span>Uncertain extraction — check {pr.page ? `PDF p.${pr.page}` : pr.ref}</span></div>}
                         </div>
                         {prev && <div className="flex items-center justify-between gap-2"><div className="text-[11px] text-th-muted">Last time · {prev}</div>{lastSets.length > 0 && <button onClick={fillLast} className="min-h-[44px] px-4 rounded-xl bg-th-elevated border border-th-line text-xs font-bold text-white shrink-0">Use last weights</button>}</div>}
                         <div className="space-y-2">
@@ -916,7 +936,7 @@
                                             <span className="leading-tight"><span className={`block text-[10px] font-black uppercase tracking-wide ${wordCls}`}>{word}</span><span className="block text-sm font-black text-white">{st.setNumber}</span></span>
                                             <input type="number" inputMode="decimal" value={st.weight} placeholder={st.type === 'drop' ? dropHint : placeholderWeight(st, setIdx)} aria-label={`${word} set ${st.setNumber} weight`} onChange={e => updateSet(exIdx, setIdx, { weight: e.target.value })} className="w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold" />
                                             <input type="number" inputMode="numeric" value={st.reps} placeholder={isWarm ? 'reps' : (pr.reps || 'reps')} aria-label={`${word} set ${st.setNumber} reps`} onChange={e => updateSet(exIdx, setIdx, { reps: e.target.value })} className="w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold" />
-                                            <button onClick={() => toggleProgramSet(exIdx, setIdx)} aria-label={`Complete set (${word} ${st.setNumber})`} className={`h-11 w-11 rounded-xl text-base font-black ${st.completed ? doneCls : 'bg-th-elevated text-th-muted'}`}>✓</button>
+                                            <button onClick={() => toggleProgramSet(exIdx, setIdx)} aria-label={`Complete set (${word} ${st.setNumber})`} className={`h-11 w-11 rounded-xl text-base font-black ${st.completed ? doneCls : 'bg-th-elevated text-th-muted'}`}><Icon name="check" className="w-5 h-5 mx-auto" /></button>
                                         </div>
                                         {isWarm && canAddWarm && (!item.sets[setIdx + 1] || item.sets[setIdx + 1].type !== 'warmup') && addWarmBtn}
                                     </React.Fragment>
@@ -924,13 +944,13 @@
                             })}
                             {(/myo/i.test(tech) || /drop/i.test(tech) || holdSec) && (
                                 <div className="flex gap-2 flex-wrap">
-                                    {/myo/i.test(tech) && <button onClick={() => addSet(exIdx, 'myo')} className="flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]">＋ Myo-rep set</button>}
-                                    {/drop/i.test(tech) && <button onClick={() => addSet(exIdx, 'drop')} className="flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]">＋ Drop set{dropPct ? ` (−${dropPct}%)` : ''}</button>}
-                                    {holdSec && <button onClick={() => startRest(parseInt(holdSec, 10))} className="flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]">⏱ Start {holdSec}s hold timer</button>}
+                                    {/myo/i.test(tech) && <button onClick={() => addSet(exIdx, 'myo')} className="flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]"><Icon name="plus" className="w-4 h-4 inline -mt-0.5 mr-1" />Myo-rep set</button>}
+                                    {/drop/i.test(tech) && <button onClick={() => addSet(exIdx, 'drop')} className="flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]"><Icon name="plus" className="w-4 h-4 inline -mt-0.5 mr-1" />Drop set{dropPct ? ` (−${dropPct}%)` : ''}</button>}
+                                    {holdSec && <button onClick={() => startRest(parseInt(holdSec, 10))} className="flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B] inline-flex items-center justify-center gap-1.5"><Icon name="timer" className="w-3.5 h-3.5 shrink-0" /> Start {holdSec}s hold timer</button>}
                                 </div>
                             )}
                             <div className="flex gap-2">
-                                <button onClick={() => addSet(exIdx)} className="flex-1 min-h-[44px] rounded-xl border border-dashed border-th-line text-xs font-bold text-th-muted">＋ Add extra set</button>
+                                <button onClick={() => addSet(exIdx)} className="flex-1 min-h-[44px] rounded-xl border border-dashed border-th-line text-xs font-bold text-th-muted"><Icon name="plus" className="w-4 h-4 inline -mt-0.5 mr-1" />Add extra set</button>
                             </div>
                         </div>
                     </div>
@@ -938,22 +958,26 @@
             };
 
             return (
-                <div className="bg-th-bg text-th-ink min-h-screen flex flex-col w-full font-sans antialiased pb-24 md:pb-0">
+                <div className="bg-th-bg text-th-ink min-h-screen flex flex-col w-full font-sans antialiased pb-24 md:pb-0 md:pl-60">
                     
                     {/* TOP HEADER (Optimized for iPhone notch & touch) */}
-                    <header className="px-4 py-2.5 border-b border-th-line bg-th-bg2/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 safe-top">
-                        <div className="flex items-center gap-2.5">
-                            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-th-accent to-th-accent-dark flex items-center justify-center shadow-md shadow-th-accent/25 shrink-0">
+                    <header className="px-4 md:px-8 py-2.5 border-b border-th-line bg-th-bg2/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 safe-top">
+                        <div className="hidden md:block min-w-0">
+                            <h1 className="text-base font-bold tracking-tight text-th-ink truncate">{activeNav}</h1>
+                            <p className="text-[11px] text-th-muted font-mono tabular-nums">{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                        </div>
+                        <div className="flex md:hidden items-center gap-2.5">
+                            <div className="w-10 h-10 rounded-lg bg-th-accent flex items-center justify-center shrink-0">
                                 <Icon name="dumbbell" className="w-5 h-5 text-th-on-accent" />
                             </div>
                             <div>
-                                <h1 className="text-xs font-black tracking-wider text-white">STRONGER</h1>
-                                <p className="text-[10px] text-th-muted truncate">{userSettings.name ? `Hey, ${userSettings.name} 👋` : 'Welcome 👋'}</p>
+                                <div className="text-xs font-black tracking-[0.18em] text-white">STRONGER</div>
+                                <p className="text-[10px] text-th-muted truncate">{userSettings.name ? `Hey, ${userSettings.name}` : 'Welcome'}</p>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <button onClick={() => setActiveNav('Settings')} aria-label="Settings" className="w-11 h-11 rounded-xl bg-th-accent text-th-on-accent font-bold flex items-center justify-center text-xs shadow cursor-pointer">
+                            <button onClick={() => setActiveNav('Settings')} aria-label="Settings" className="w-11 h-11 md:w-9 md:h-9 rounded-full bg-th-elevated border border-th-line text-th-ink font-bold flex items-center justify-center text-xs cursor-pointer hover:border-th-accent transition-colors">
                                 {(userSettings.name || 'S')[0].toUpperCase()}
                             </button>
                         </div>
@@ -979,9 +1003,9 @@
                                                 <div className="text-sm font-black text-white tabular-nums">{Math.floor(elapsedSeconds / 60)}m {elapsedSeconds % 60}s</div>
                                                 <div className="text-[11px] text-th-muted tabular-nums truncate">Rest <strong className="text-[#31D583]">{fmtClock(timerSeconds)}</strong> · {done}/{work.length} sets</div>
                                             </div>
-                                            <button onClick={() => { setWorkoutOpen(false); setActiveNav('Home'); }} aria-label="Back to Home, keep workout running" className="min-h-[44px] px-3 rounded-xl bg-th-elevated border border-th-line text-white text-xs font-bold shrink-0">⌂ Home</button>
+                                            <button onClick={() => { setWorkoutOpen(false); setActiveNav('Home'); }} aria-label="Back to Home, keep workout running" className="min-h-[44px] px-3 rounded-xl bg-th-elevated border border-th-line text-white text-xs font-bold shrink-0 inline-flex items-center gap-1.5"><Icon name="home" className="w-3.5 h-3.5 shrink-0" /> Home</button>
                                             <button onClick={requestFinish} className="px-3 min-h-[44px] rounded-xl bg-[#31D583] hover:bg-[#25B86F] text-th-bg text-xs font-black shrink-0">Finish</button>
-                                            <button onClick={() => setConfirmDiscard(true)} aria-label="Discard workout" className="min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-[#F43F5E] text-sm font-black shrink-0">✕</button>
+                                            <button onClick={() => setConfirmDiscard(true)} aria-label="Discard workout" className="min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-[#F43F5E] text-sm font-black shrink-0 flex items-center justify-center"><Icon name="x" className="w-4 h-4" /></button>
                                         </div>
                                     );
                                 })()}
@@ -1000,7 +1024,7 @@
                     )}
 
                     {/* MAIN CONTAINER */}
-                    <main className={`flex-1 flex flex-col p-4 max-w-xl mx-auto w-full space-y-6 ${activeSession ? 'pb-16' : ''}`}>
+                    <main className={`flex-1 flex flex-col p-4 md:p-8 max-w-xl md:max-w-3xl mx-auto w-full space-y-6 ${activeSession ? 'pb-16' : ''}`}>
                         {activeNav === 'Home' && (
                             <div className="space-y-5">
                                 {showBackupReminder && (
@@ -1039,7 +1063,7 @@
                                                         const cls = ws.status === 'completed' ? 'bg-[#31D583]/20 border-[#31D583]/50 text-[#31D583]' : ws.status === 'skipped' ? 'bg-th-elevated border-th-line text-th-muted' : ws.missed ? 'bg-[#F43F5E]/15 border-[#F43F5E]/50 text-[#F43F5E]' : isToday ? 'bg-th-accent/20 border-th-accent text-white' : 'bg-th-bg border-th-line text-th-muted';
                                                         return (
                                                             <button key={ws.key} onClick={() => setActiveNav('Calendar')} aria-label={`${ws.label} ${ws.status}`} className={`min-h-[52px] rounded-xl border px-1 py-1 flex flex-col items-center justify-center text-[10px] leading-tight ${cls}`}>
-                                                                <span className="font-black text-[11px]">{ws.status === 'completed' ? '✓' : `D${ws.day}`}</span>
+                                                                <span className="font-black text-[11px]">{ws.status === 'completed' ? <Icon name="check" className="w-4 h-4" /> : `D${ws.day}`}</span>
                                                                 <span className="truncate w-full text-center">{ws.plannedDate ? fmtShort(ws.plannedDate).split(' ')[0] : ''}</span>
                                                             </button>
                                                         );
@@ -1078,7 +1102,7 @@
                                     const st = progressOf(openProgramId).status, id = openProgramId;
                                     const btn = 'w-full min-h-[48px] rounded-xl text-sm font-black ';
                                     if (st === 'not_started') return <button onClick={() => requestStartProgram(id)} className={btn + 'bg-th-accent text-white'}>Start Program</button>;
-                                    if (st === 'completed') return <div className="text-xs font-bold text-[#31D583]">✓ All workouts completed</div>;
+                                    if (st === 'completed') return <div className="text-xs font-bold text-[#31D583] inline-flex items-center gap-1.5"><Icon name="check" className="w-3.5 h-3.5 shrink-0" /> All workouts completed</div>;
                                     return (
                                         <div className="flex gap-2">
                                             <button onClick={() => resumeProgram(id)} className={btn + 'flex-1 bg-th-accent text-white'}>Resume Program</button>
@@ -1095,11 +1119,11 @@
                                     <h2 className="text-lg font-black text-white">Program Library</h2>
                                     <p className="text-[11px] text-th-muted mt-0.5">Import your Jeff Nippard program PDFs or spreadsheets. Each program is followed exactly as written.</p>
                                 </div>
-                                <button onClick={() => pdfInputRef.current && pdfInputRef.current.click()} disabled={importing} className="w-full min-h-[48px] rounded-xl bg-th-accent text-th-on-accent text-sm font-black disabled:opacity-60">{importing ? 'Reading file…' : '＋ Import program file(s) (PDF or Excel)'}</button>
+                                <button onClick={() => pdfInputRef.current && pdfInputRef.current.click()} disabled={importing} className="w-full min-h-[48px] rounded-xl bg-th-accent text-th-on-accent text-sm font-black disabled:opacity-60">{importing ? 'Reading file…' : 'Import program file(s) (PDF or Excel)'}</button>
                                 <input ref={pdfInputRef} type="file" multiple className="hidden" onChange={e => { handlePdfFiles(e.target.files); e.target.value = ''; }} />
                                 {importReport && (
                                     <div className="bg-th-card border border-th-line rounded-xl p-3 space-y-1.5">
-                                        {importReport.map((r, i) => <div key={i} className={`text-[11px] leading-snug ${r.ok ? 'text-[#31D583]' : 'text-[#F43F5E]'}`}>{r.ok ? '✓' : '✕'} {r.file}: {r.msg}</div>)}
+                                        {importReport.map((r, i) => <div key={i} className={`text-[11px] leading-snug ${r.ok ? 'text-[#31D583]' : 'text-[#F43F5E]'}`}><Icon name={r.ok ? 'check' : 'x'} className="w-3 h-3 inline -mt-0.5 mr-1" />{r.file}: {r.msg}</div>)}
                                         <button onClick={() => setImportReport(null)} className="text-xs text-th-muted min-h-[44px]">Dismiss</button>
                                     </div>
                                 )}
@@ -1173,7 +1197,7 @@
                                         <p className="text-[11px] text-th-muted">Used to flag program exercises you may not be able to do. You choose any substitutions; nothing is changed automatically.</p>
                                         <div className="grid grid-cols-2 gap-2">
                                             {EQUIPMENT_OPTIONS.map(eq => { const on = ownedEquipment.includes(eq); return (
-                                                <button key={eq} onClick={() => setUserSettings({ ...userSettings, equipment: on ? ownedEquipment.filter(x => x !== eq) : [...ownedEquipment, eq] })} className={`min-h-[44px] rounded-xl border text-xs font-bold ${on ? 'bg-th-accent border-th-accent text-th-on-accent' : 'bg-th-bg border-th-line text-th-muted'}`}>{on ? '✓ ' : ''}{eq}</button>); })}
+                                                <button key={eq} onClick={() => setUserSettings({ ...userSettings, equipment: on ? ownedEquipment.filter(x => x !== eq) : [...ownedEquipment, eq] })} className={`min-h-[44px] rounded-xl border text-xs font-bold ${on ? 'bg-th-accent border-th-accent text-th-on-accent' : 'bg-th-bg border-th-line text-th-muted'}`}>{on && <Icon name="check" className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />}{eq}</button>); })}
                                         </div>
                                     </div>
                                     <div className="pt-3 border-t border-th-line space-y-2">
@@ -1192,7 +1216,7 @@
                     </main>
 
                     {/* IPHONE BOTTOM TAB BAR (Thumb friendly navigation) */}
-                    <div className="fixed bottom-0 left-0 right-0 z-40">
+                    <div className="fixed bottom-0 left-0 right-0 md:left-60 z-40">
                     {activeSession && !workoutOpen && (
                         <button onClick={() => setWorkoutOpen(true)} aria-label="Return to active workout" className="w-full flex items-center justify-between gap-3 px-4 min-h-[48px] bg-th-accent text-th-on-accent text-left">
                             <span className="flex items-center gap-2 min-w-0">
@@ -1202,29 +1226,39 @@
                             <span className="flex items-center gap-3 shrink-0 text-xs tabular-nums font-bold">
                                 <span>{Math.floor(elapsedSeconds / 60)}:{String(elapsedSeconds % 60).padStart(2, '0')}</span>
                                 {timerRunning && <span className="px-1.5 py-0.5 rounded bg-white/20">Rest {fmtClock(timerSeconds)}</span>}
-                                <span>Resume ›</span>
+                                <span className="inline-flex items-center">Resume<Icon name="chevron-right" className="w-4 h-4" /></span>
                             </span>
                         </button>
                     )}
-                    <nav aria-label="Bottom Navigation" className="bg-th-bg2/95 backdrop-blur-xl border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom">
+                    <nav aria-label="Bottom Navigation" className="app-nav bg-th-bg2/95 backdrop-blur-xl border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom md:fixed md:inset-y-0 md:left-0 md:w-60 md:flex-col md:items-stretch md:justify-start md:gap-0.5 md:border-t-0 md:border-r md:px-3 md:py-5 md:bg-th-bg2">
+                        <div className="hidden md:flex items-center gap-2.5 px-2 pb-5 mb-2 border-b border-th-line">
+                            <div className="w-9 h-9 rounded-lg bg-th-accent flex items-center justify-center shrink-0"><Icon name="dumbbell" className="w-5 h-5 text-th-on-accent" /></div>
+                            <div className="min-w-0">
+                                <div className="text-sm font-black tracking-[0.18em] text-th-ink">STRONGER</div>
+                                <div className="text-[10px] text-th-muted truncate">{userSettings.name || 'Training platform'}</div>
+                            </div>
+                        </div>
                         {[
                             { id: 'Home', label: 'Home', icon: 'home' },
                             { id: 'History', label: 'History', icon: 'history' },
                             { id: 'Program', label: 'Program', icon: 'layers' },
                             { id: 'Calendar', label: 'Calendar', icon: 'calendar' },
-                            { id: 'Progress', label: 'Progress', icon: 'bar-chart-3' }
+                            { id: 'Progress', label: 'Progress', icon: 'bar-chart-3' },
+                            { id: 'Settings', label: 'Settings', icon: 'settings', desktopOnly: true }
                         ].map(item => {
                             const isActive = activeNav === item.id;
                             return (
                                 <button
                                     key={item.id}
                                     onClick={() => setActiveNav(item.id)}
-                                    className={`flex flex-col items-center justify-center py-1 px-4 rounded-xl transition-all cursor-pointer ${
-                                        isActive ? 'text-th-accent' : 'text-th-muted hover:text-white'
+                                    aria-current={isActive ? 'page' : undefined}
+                                    className={`nav-item relative flex-col items-center justify-center py-1 px-4 rounded-lg transition-colors cursor-pointer md:flex-row md:justify-start md:gap-3 md:py-2.5 md:px-3 md:w-full ${item.desktopOnly ? 'hidden md:flex md:mt-auto' : 'flex'} ${
+                                        isActive ? 'text-th-accent md:bg-th-elevated' : 'text-th-muted hover:text-th-ink md:hover:bg-th-elevated/60'
                                     }`}
                                 >
-                                    <Icon name={item.icon} className="w-5 h-5" />
-                                    <span className="text-[10px] font-semibold mt-0.5">{item.label}</span>
+                                    {isActive && <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-th-accent md:left-0 md:top-1/2 md:-translate-y-1/2 md:translate-x-0 md:h-5 md:w-0.5"></span>}
+                                    <Icon name={item.icon} className="w-5 h-5 md:w-4 md:h-4" />
+                                    <span className="text-[10px] font-semibold mt-0.5 md:mt-0 md:text-xs md:font-medium">{item.label}</span>
                                 </button>
                             );
                         })}
@@ -1265,7 +1299,7 @@
 
                     {/* MODALS */}
                     {toast && (
-                        <div className="fixed bottom-20 left-4 right-4 z-50 bg-th-card border border-th-accent text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+                        <div className="fixed bottom-20 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:w-96 z-50 bg-th-card border border-th-accent text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3">
                             <div className="w-2 h-2 rounded-full bg-th-accent animate-ping"></div>
                             <div>
                                 <div className="text-xs font-bold">{toast.title}</div>
@@ -1277,6 +1311,6 @@
             );
         }
 
-        applyTheme((() => { try { if (localStorage.getItem('stronger_skin') !== 'fitbod1' && resolveTheme(STORED.selectedTheme) === 'ember') return 'fitbod'; } catch (e) { /* ignore */ } return resolveTheme(STORED.selectedTheme); })()); // before first render, so there is no colour flash
+        applyTheme(startTheme()); // before first render, so there is no colour flash
         ReactDOM.createRoot(document.getElementById('root')).render(<App />);
     

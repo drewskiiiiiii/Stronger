@@ -23,7 +23,7 @@ const ok = (name, cond) => { cond ? passed++ : failed++; console.log(cond ? 'PAS
     ok('no sample name, exercises or plan anywhere', !/John|Barbell Bench Press|Sample|Upper Body Strength|Strength Builder/.test(body));
     await tab('History'); ok('History starts empty', await p.getByText('No workouts logged yet').isVisible());
     await tab('Home');
-    ok('no Nutrition tool in navigation', (await p.locator('nav').getByText('Nutrition').count()) === 0 && (await p.locator('nav button').count()) === 5);
+    ok('no Nutrition tool in navigation', (await p.locator('nav').getByText('Nutrition').count()) === 0 && (await p.locator('nav button:visible').count()) === 5);
 
     // --- import two programs, filters, duplicates ---
     await tab('Program');
@@ -60,10 +60,10 @@ const ok = (name, cond) => { cond ? passed++ : failed++; console.log(cond ? 'PAS
     // --- workout: persistence across navigation and reload ---
     await p.getByRole('button', { name: 'Start workout' }).first().click(); await p.waitForTimeout(400);
     // range-only warm-ups (e.g. "1-2"): the warm-up section and its add button sit ABOVE the working sets
-    const addY = (await p.getByRole('button', { name: '＋ Add warm-up set' }).first().boundingBox()).y;
+    const addY = (await p.getByRole('button', { name: 'Add warm-up set' }).first().boundingBox()).y;
     const workY = (await p.getByLabel(/Working set 1 weight/).first().boundingBox()).y;
     ok('Add warm-up button is listed above the first working set', addY < workY);
-    await p.getByRole('button', { name: '＋ Add warm-up set' }).first().click();
+    await p.getByRole('button', { name: 'Add warm-up set' }).first().click();
     const warmY = (await p.getByLabel(/Warm-up set 1 weight/).first().boundingBox()).y;
     const workY2 = (await p.getByLabel(/Working set 1 weight/).first().boundingBox()).y;
     ok('an added warm-up row appears above the working sets', warmY < workY2);
@@ -126,7 +126,7 @@ const ok = (name, cond) => { cond ? passed++ : failed++; console.log(cond ? 'PAS
     await p.getByLabel('Reps').first().fill('8'); await p.getByLabel('Complete set').first().click();
     await p.getByRole('button', { name: /Drop set/ }).click();
     ok('drop set row added with −25% weight hint', await p.getByLabel('Weight').nth(2).getAttribute('placeholder') === '75');
-    ok('myo-rep button and hold timer offered', await p.getByRole('button', { name: '＋ Myo-rep set' }).isVisible() && await p.getByRole('button', { name: /Start 30s hold timer/ }).isVisible());
+    ok('myo-rep button and hold timer offered', await p.getByRole('button', { name: 'Myo-rep set' }).isVisible() && await p.getByRole('button', { name: /Start 30s hold timer/ }).isVisible());
     await p.getByRole('button', { name: /Start 30s hold timer/ }).click();
     ok('hold timer runs', await p.getByText(/Stop 0:(2[0-9]|30)/).isVisible());
 
@@ -150,7 +150,7 @@ const ok = (name, cond) => { cond ? passed++ : failed++; console.log(cond ? 'PAS
     const accentBefore = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim());
     await p.getByRole('radio', { name: 'Titan Gold' }).click();
     const accentAfter = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim());
-    ok('choosing a theme changes the accent colour variable', accentBefore === '47 123 255' && accentAfter === '224 165 38');
+    ok('choosing a theme changes the accent colour variable', accentBefore === '76 154 255' && accentAfter === '224 165 38');
     ok('themed elements really use it', await p.evaluate(() => { const el = document.querySelector('.bg-th-accent'); return !el || getComputedStyle(el).backgroundColor === 'rgb(224, 165, 38)'; }));
     await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
     ok('theme persists after reload', await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim()) === '224 165 38');
@@ -216,7 +216,7 @@ const ok = (name, cond) => { cond ? passed++ : failed++; console.log(cond ? 'PAS
     await op.reload({ waitUntil: 'domcontentloaded' }); await op.waitForTimeout(500);
     await o.ctx.setOffline(true);
     await op.reload({ waitUntil: 'domcontentloaded' }); await op.waitForTimeout(1500);
-    ok('app opens offline', (await op.locator('nav button').count()) === 5);
+    ok('app opens offline', (await op.locator('nav button:visible').count()) === 5);
     await o.browser.close(); srv2.close();
 
     console.log(`\ne2e: ${passed} passed, ${failed} failed`);

@@ -18,6 +18,17 @@ const ICONS = {
   'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />',
   'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" />',
   'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /> <path d="M7 2v20" /> <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />',
+  'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" />',
+  'search': '<circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" />',
+  'timer': '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />',
+  'arrow-left-right': '<path d="M8 3 4 7l4 4" /> <path d="M4 7h16" /> <path d="m16 21 4-4-4-4" /> <path d="M20 17H4" />',
+  'chevron-up': '<path d="m18 15-6-6-6 6" />',
+  'chevron-down': '<path d="m6 9 6 6 6-6" />',
+  'chevron-left': '<path d="m15 18-6-6 6-6" />',
+  'plus': '<path d="M5 12h14" /> <path d="M12 5v14" />',
+  'settings': '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" />',
+  'circle': '<circle cx="12" cy="12" r="10" />',
+  'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /> <polyline points="16 7 22 7 22 13" />',
   'x': '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />'
 };
 const Icon = ({
@@ -38,6 +49,19 @@ const Icon = ({
 });
 const EXERCISE_LIBRARY = [];
 const THEMES = {
+  command: {
+    name: 'Command',
+    bg: '#0B0F14',
+    bg2: '#111820',
+    card: '#111820',
+    elevated: '#18212B',
+    line: '#293441',
+    accent: '#4C9AFF',
+    accentHover: '#7BB6FF',
+    ink: '#E8EDF3',
+    muted: '#8995A3',
+    onAccent: '#0B0F14'
+  },
   fitbod: {
     name: 'Fitbod Black',
     bg: '#000000',
@@ -117,7 +141,7 @@ const THEMES = {
     onAccent: '#140E02'
   }
 };
-const DEFAULT_THEME = 'fitbod';
+const DEFAULT_THEME = 'command';
 const LEGACY_THEME_KEYS = {
   blue: 'ember',
   emerald: 'steel',
@@ -146,6 +170,15 @@ const applyTheme = key => {
   Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(`--c-${k}`, hexToRgb(v)));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.bg);
+};
+const SKIN_VERSION = 'command1';
+const startTheme = () => {
+  const t = resolveTheme(STORED.selectedTheme);
+  let moved = false;
+  try {
+    moved = localStorage.getItem('stronger_skin') === SKIN_VERSION;
+  } catch (e) {}
+  return !moved && (t === 'ember' || t === 'fitbod') ? 'command' : t;
 };
 const INITIAL_WORKOUT_LOGS = [];
 const restLabel = r => r ? r.raw.replace(/MIN$/i, ' min').toLowerCase().replace(/\s+/g, ' ') : 'unspecified';
@@ -206,12 +239,17 @@ const ProgramCard = ({
   }, m.level)), React.createElement("div", {
     className: "flex items-center justify-between text-[11px]"
   }, isActive ? React.createElement("span", {
-    className: "font-bold text-[#31D583]"
-  }, "\u25CF Active program") : React.createElement("span", {
+    className: "font-bold text-[#31D583] inline-flex items-center gap-1.5"
+  }, React.createElement("span", {
+    className: "w-1.5 h-1.5 rounded-full bg-[#31D583]"
+  }), "Active program") : React.createElement("span", {
     className: "text-th-muted"
   }, "Level, focus & equipment: unspecified in source"), flagged > 0 && React.createElement("span", {
-    className: "text-[#F59E0B] font-semibold"
-  }, "\u26A0 ", flagged, " to review")));
+    className: "text-[#F59E0B] font-semibold inline-flex items-center gap-1"
+  }, React.createElement(Icon, {
+    name: "alert-triangle",
+    className: "w-3.5 h-3.5 shrink-0"
+  }), " ", flagged, " to review")));
 };
 const ProgramDetail = ({
   program,
@@ -232,8 +270,11 @@ const ProgramDetail = ({
     className: "space-y-4"
   }, React.createElement("button", {
     onClick: onBack,
-    className: "min-h-[44px] text-xs font-bold text-th-accent"
-  }, "\u2039 Program Library"), React.createElement("div", {
+    className: "min-h-[44px] text-xs font-bold text-th-accent inline-flex items-center gap-1"
+  }, React.createElement(Icon, {
+    name: "chevron-left",
+    className: "w-4 h-4"
+  }), " Program Library"), React.createElement("div", {
     className: "space-y-1.5"
   }, React.createElement("div", {
     className: "flex items-start justify-between gap-2"
@@ -256,7 +297,15 @@ const ProgramDetail = ({
   }, React.createElement("button", {
     onClick: () => setShowFlags(!showFlags),
     className: "w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-[#F59E0B]"
-  }, React.createElement("span", null, "\u26A0 ", program.flags.length, " item(s) flagged for review"), React.createElement("span", null, showFlags ? '▲' : '▼')), showFlags && program.flags.map((f, i) => React.createElement("div", {
+  }, React.createElement("span", {
+    className: "inline-flex items-center gap-1.5"
+  }, React.createElement(Icon, {
+    name: "alert-triangle",
+    className: "w-3.5 h-3.5 shrink-0"
+  }), " ", program.flags.length, " item(s) flagged for review"), React.createElement(Icon, {
+    name: showFlags ? 'chevron-up' : 'chevron-down',
+    className: "w-4 h-4"
+  })), showFlags && program.flags.map((f, i) => React.createElement("div", {
     key: i,
     className: "text-[11px] text-th-ink leading-snug"
   }, f.page ? React.createElement("span", {
@@ -295,7 +344,10 @@ const ProgramDetail = ({
     className: "text-th-accent mr-1.5"
   }, e.order, "."), e.name, e.flags.length > 0 && React.createElement("span", {
     className: "ml-1.5 text-[#F59E0B]"
-  }, "\u26A0")), React.createElement("div", {
+  }, React.createElement(Icon, {
+    name: "alert-triangle",
+    className: "w-4 h-4 inline -mt-1"
+  }))), React.createElement("div", {
     className: "text-xs font-bold text-white tabular-nums shrink-0"
   }, e.workingSets ?? '?', " \xD7 ", e.reps ?? '?')), React.createElement("div", {
     className: "text-[11px] text-th-muted"
@@ -309,15 +361,21 @@ const ProgramDetail = ({
     href: e.videoUrl,
     target: "_blank",
     rel: "noopener noreferrer",
-    className: "inline-block text-[11px] font-semibold text-th-accent"
-  }, "\u25B6 Technique video (from the source)"))))), program.instructions.length > 0 && React.createElement("div", {
+    className: "inline-block text-[11px] font-semibold text-th-accent inline-flex items-center gap-1"
+  }, React.createElement(Icon, {
+    name: "play",
+    className: "w-3 h-3 shrink-0"
+  }), " Technique video (from the source)"))))), program.instructions.length > 0 && React.createElement("div", {
     className: "space-y-2"
   }, React.createElement("button", {
     onClick: () => setShowInstr(!showInstr),
     className: "w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-white"
   }, React.createElement("span", null, "Instructions from the source (", program.instructions.length, " ", program.source.kind === 'spreadsheet' ? 'notes' : 'pages', ")"), React.createElement("span", {
     className: "text-th-muted"
-  }, showInstr ? '▲' : '▼')), showInstr && program.instructions.map((sec, si) => React.createElement("div", {
+  }, React.createElement(Icon, {
+    name: showInstr ? 'chevron-up' : 'chevron-down',
+    className: "w-4 h-4 inline"
+  }))), showInstr && program.instructions.map((sec, si) => React.createElement("div", {
     key: si,
     className: "bg-th-card border border-th-line rounded-xl"
   }, React.createElement("button", {
@@ -327,7 +385,10 @@ const ProgramDetail = ({
     className: "truncate"
   }, sec.title || sec.lines[0]), React.createElement("span", {
     className: "text-th-muted ml-2 shrink-0"
-  }, sec.page ? `p.${sec.page} ` : '', openSection === si ? '▲' : '▼')), openSection === si && React.createElement("div", {
+  }, sec.page ? `p.${sec.page} ` : '', React.createElement(Icon, {
+    name: openSection === si ? 'chevron-up' : 'chevron-down',
+    className: "w-4 h-4 inline"
+  }))), openSection === si && React.createElement("div", {
     className: "px-3 pb-3 text-[11px] text-th-ink/80 leading-relaxed whitespace-pre-line"
   }, sec.lines.join('\n'))))), React.createElement("button", {
     onClick: onRemove,
@@ -427,8 +488,11 @@ const StartProgramSheet = ({
   }, "Start: ", program.name), React.createElement("button", {
     onClick: onCancel,
     "aria-label": "Close",
-    className: "min-w-[44px] min-h-[44px] text-th-muted"
-  }, "\u2715")), React.createElement("div", null, React.createElement("label", {
+    className: "min-w-[44px] min-h-[44px] text-th-muted flex items-center justify-center"
+  }, React.createElement(Icon, {
+    name: "x",
+    className: "w-4 h-4"
+  }))), React.createElement("div", null, React.createElement("label", {
     className: "text-[11px] text-th-muted block mb-1"
   }, "Start date"), React.createElement("input", {
     type: "date",
@@ -543,8 +607,11 @@ const CalendarView = ({
   }, React.createElement("button", {
     "aria-label": "Previous month",
     onClick: () => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1)),
-    className: "min-w-[44px] min-h-[44px] text-white text-lg"
-  }, "\u2039"), React.createElement("div", {
+    className: "min-w-[44px] min-h-[44px] text-white flex items-center justify-center"
+  }, React.createElement(Icon, {
+    name: "chevron-left",
+    className: "w-5 h-5"
+  })), React.createElement("div", {
     className: "text-sm font-bold text-white"
   }, month.toLocaleString(undefined, {
     month: 'long',
@@ -552,8 +619,11 @@ const CalendarView = ({
   })), React.createElement("button", {
     "aria-label": "Next month",
     onClick: () => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1)),
-    className: "min-w-[44px] min-h-[44px] text-white text-lg"
-  }, "\u203A")), React.createElement("div", {
+    className: "min-w-[44px] min-h-[44px] text-white flex items-center justify-center"
+  }, React.createElement(Icon, {
+    name: "chevron-right",
+    className: "w-5 h-5"
+  }))), React.createElement("div", {
     className: "grid grid-cols-7 text-center text-[10px] text-th-muted mb-1"
   }, WEEKDAYS.map(w => React.createElement("div", {
     key: w
@@ -654,8 +724,11 @@ const SubstituteModal = ({
   }, "Substitute exercise"), React.createElement("button", {
     onClick: onClose,
     "aria-label": "Close",
-    className: "min-w-[44px] min-h-[44px] text-th-muted"
-  }, "\u2715")), React.createElement("div", {
+    className: "min-w-[44px] min-h-[44px] text-th-muted flex items-center justify-center"
+  }, React.createElement(Icon, {
+    name: "x",
+    className: "w-4 h-4"
+  }))), React.createElement("div", {
     className: "bg-th-bg border border-th-line rounded-xl p-3 text-[11px] space-y-0.5"
   }, React.createElement("div", {
     className: "text-th-muted"
@@ -963,13 +1036,11 @@ const fmtClock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, 
 function App() {
   const [activeNav, setActiveNav] = useState('Home');
   const [selectedTheme, setSelectedTheme] = useState(() => {
-    let moved = false;
+    const t = startTheme();
     try {
-      moved = localStorage.getItem('stronger_skin') === 'fitbod1';
-      localStorage.setItem('stronger_skin', 'fitbod1');
+      localStorage.setItem('stronger_skin', SKIN_VERSION);
     } catch (e) {}
-    const t = resolveTheme(STORED.selectedTheme);
-    return !moved && t === 'ember' ? 'fitbod' : t;
+    return t;
   });
   useEffect(() => {
     applyTheme(selectedTheme);
@@ -1586,7 +1657,10 @@ function App() {
     const addWarmBtn = React.createElement("button", {
       onClick: () => addSet(exIdx, 'warmup'),
       className: "w-full min-h-[44px] rounded-xl border border-dashed border-th-line text-xs font-bold text-th-muted"
-    }, "\uFF0B Add warm-up set");
+    }, React.createElement(Icon, {
+      name: "plus",
+      className: "w-4 h-4 inline -mt-0.5 mr-1"
+    }), "Add warm-up set");
     const tech = pr.technique || '';
     const holdSec = (tech.match(/static hold[^0-9]*(\d+)\s*sec/i) || [])[1];
     const dropPct = (tech.match(/(\d+)\s*%/) || [])[1];
@@ -1609,7 +1683,10 @@ function App() {
       onClick: () => setSubModalIdx(exIdx),
       "aria-label": "Substitute exercise",
       className: "min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-th-muted text-base shrink-0"
-    }, "\u21C4")), React.createElement("div", {
+    }, React.createElement(Icon, {
+      name: "arrow-left-right",
+      className: "w-4 h-4 mx-auto"
+    }))), React.createElement("div", {
       className: "bg-th-bg border border-th-line rounded-xl p-2.5 text-[11px] space-y-0.5"
     }, React.createElement("div", {
       className: "text-th-muted uppercase text-[10px] font-bold tracking-wide"
@@ -1621,8 +1698,11 @@ function App() {
       className: "text-th-ink/80 leading-snug"
     }, pr.notes), pr.rest && pr.rest.maxSeconds && React.createElement("button", {
       onClick: () => startRest(pr.rest.maxSeconds),
-      className: "min-h-[44px] px-4 rounded-xl bg-th-elevated border border-th-line text-xs font-bold text-white"
-    }, "\u23F1 Start prescribed rest (", restLabel(pr.rest), ")"), (() => {
+      className: "min-h-[44px] px-4 rounded-xl bg-th-elevated border border-th-line text-xs font-bold text-white inline-flex items-center justify-center gap-1.5"
+    }, React.createElement(Icon, {
+      name: "timer",
+      className: "w-3.5 h-3.5 shrink-0"
+    }), " Start prescribed rest (", restLabel(pr.rest), ")"), (() => {
       const subOpt = item.substitution ? (pr.substitutionOptions || []).find(o => normName(o.name) === normName(item.substitution.name)) : null;
       const url = item.substitution ? subOpt && subOpt.url : pr.videoUrl;
       const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(display + ' exercise form')}`;
@@ -1631,17 +1711,29 @@ function App() {
         target: "_blank",
         rel: "noopener noreferrer",
         className: "block text-[11px] font-bold text-th-accent min-h-[44px] leading-[44px]"
-      }, "\u25B6 Technique video", item.substitution ? `: ${display}` : '') : React.createElement("a", {
+      }, React.createElement(Icon, {
+        name: "play",
+        className: "w-3 h-3 inline -mt-0.5 mr-1"
+      }), "Technique video", item.substitution ? `: ${display}` : '') : React.createElement("a", {
         href: search,
         target: "_blank",
         rel: "noopener noreferrer",
         className: "block text-[11px] font-bold text-th-muted min-h-[44px] leading-[44px]"
-      }, "\uD83D\uDD0E Find a video for ", display, " on YouTube");
+      }, React.createElement(Icon, {
+        name: "search",
+        className: "w-3.5 h-3.5 inline -mt-0.5 mr-1"
+      }), "Find a video for ", display, " on YouTube");
     })(), !item.substitution && equipmentFor(item.name) && !ownedEquipment.includes(equipmentFor(item.name)) && React.createElement("div", {
-      className: "text-[#F59E0B]"
-    }, "\u26A0 May need ", equipmentFor(item.name), " (not in your equipment list) \u2014 tap \u21C4 to substitute"), pr.flags.length > 0 && React.createElement("div", {
-      className: "text-[#F59E0B]"
-    }, "\u26A0 Uncertain extraction \u2014 check ", pr.page ? `PDF p.${pr.page}` : pr.ref)), prev && React.createElement("div", {
+      className: "text-[#F59E0B] flex items-start gap-1.5"
+    }, React.createElement(Icon, {
+      name: "alert-triangle",
+      className: "w-3.5 h-3.5 shrink-0 mt-0.5"
+    }), " ", React.createElement("span", null, "May need ", equipmentFor(item.name), " (not in your equipment list) \u2014 tap the swap button to substitute")), pr.flags.length > 0 && React.createElement("div", {
+      className: "text-[#F59E0B] flex items-start gap-1.5"
+    }, React.createElement(Icon, {
+      name: "alert-triangle",
+      className: "w-3.5 h-3.5 shrink-0 mt-0.5"
+    }), " ", React.createElement("span", null, "Uncertain extraction \u2014 check ", pr.page ? `PDF p.${pr.page}` : pr.ref))), prev && React.createElement("div", {
       className: "flex items-center justify-between gap-2"
     }, React.createElement("div", {
       className: "text-[11px] text-th-muted"
@@ -1706,46 +1798,72 @@ function App() {
         onClick: () => toggleProgramSet(exIdx, setIdx),
         "aria-label": `Complete set (${word} ${st.setNumber})`,
         className: `h-11 w-11 rounded-xl text-base font-black ${st.completed ? doneCls : 'bg-th-elevated text-th-muted'}`
-      }, "\u2713")), isWarm && canAddWarm && (!item.sets[setIdx + 1] || item.sets[setIdx + 1].type !== 'warmup') && addWarmBtn);
+      }, React.createElement(Icon, {
+        name: "check",
+        className: "w-5 h-5 mx-auto"
+      }))), isWarm && canAddWarm && (!item.sets[setIdx + 1] || item.sets[setIdx + 1].type !== 'warmup') && addWarmBtn);
     }), (/myo/i.test(tech) || /drop/i.test(tech) || holdSec) && React.createElement("div", {
       className: "flex gap-2 flex-wrap"
     }, /myo/i.test(tech) && React.createElement("button", {
       onClick: () => addSet(exIdx, 'myo'),
       className: "flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]"
-    }, "\uFF0B Myo-rep set"), /drop/i.test(tech) && React.createElement("button", {
+    }, React.createElement(Icon, {
+      name: "plus",
+      className: "w-4 h-4 inline -mt-0.5 mr-1"
+    }), "Myo-rep set"), /drop/i.test(tech) && React.createElement("button", {
       onClick: () => addSet(exIdx, 'drop'),
       className: "flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]"
-    }, "\uFF0B Drop set", dropPct ? ` (−${dropPct}%)` : ''), holdSec && React.createElement("button", {
+    }, React.createElement(Icon, {
+      name: "plus",
+      className: "w-4 h-4 inline -mt-0.5 mr-1"
+    }), "Drop set", dropPct ? ` (−${dropPct}%)` : ''), holdSec && React.createElement("button", {
       onClick: () => startRest(parseInt(holdSec, 10)),
-      className: "flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B]"
-    }, "\u23F1 Start ", holdSec, "s hold timer")), React.createElement("div", {
+      className: "flex-1 min-h-[44px] rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-xs font-bold text-[#F59E0B] inline-flex items-center justify-center gap-1.5"
+    }, React.createElement(Icon, {
+      name: "timer",
+      className: "w-3.5 h-3.5 shrink-0"
+    }), " Start ", holdSec, "s hold timer")), React.createElement("div", {
       className: "flex gap-2"
     }, React.createElement("button", {
       onClick: () => addSet(exIdx),
       className: "flex-1 min-h-[44px] rounded-xl border border-dashed border-th-line text-xs font-bold text-th-muted"
-    }, "\uFF0B Add extra set"))));
+    }, React.createElement(Icon, {
+      name: "plus",
+      className: "w-4 h-4 inline -mt-0.5 mr-1"
+    }), "Add extra set"))));
   };
   return React.createElement("div", {
-    className: "bg-th-bg text-th-ink min-h-screen flex flex-col w-full font-sans antialiased pb-24 md:pb-0"
+    className: "bg-th-bg text-th-ink min-h-screen flex flex-col w-full font-sans antialiased pb-24 md:pb-0 md:pl-60"
   }, React.createElement("header", {
-    className: "px-4 py-2.5 border-b border-th-line bg-th-bg2/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 safe-top"
+    className: "px-4 md:px-8 py-2.5 border-b border-th-line bg-th-bg2/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 safe-top"
   }, React.createElement("div", {
-    className: "flex items-center gap-2.5"
+    className: "hidden md:block min-w-0"
+  }, React.createElement("h1", {
+    className: "text-base font-bold tracking-tight text-th-ink truncate"
+  }, activeNav), React.createElement("p", {
+    className: "text-[11px] text-th-muted font-mono tabular-nums"
+  }, new Date().toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  }))), React.createElement("div", {
+    className: "flex md:hidden items-center gap-2.5"
   }, React.createElement("div", {
-    className: "w-11 h-11 rounded-xl bg-gradient-to-br from-th-accent to-th-accent-dark flex items-center justify-center shadow-md shadow-th-accent/25 shrink-0"
+    className: "w-10 h-10 rounded-lg bg-th-accent flex items-center justify-center shrink-0"
   }, React.createElement(Icon, {
     name: "dumbbell",
     className: "w-5 h-5 text-th-on-accent"
-  })), React.createElement("div", null, React.createElement("h1", {
-    className: "text-xs font-black tracking-wider text-white"
+  })), React.createElement("div", null, React.createElement("div", {
+    className: "text-xs font-black tracking-[0.18em] text-white"
   }, "STRONGER"), React.createElement("p", {
     className: "text-[10px] text-th-muted truncate"
-  }, userSettings.name ? `Hey, ${userSettings.name} 👋` : 'Welcome 👋'))), React.createElement("div", {
+  }, userSettings.name ? `Hey, ${userSettings.name}` : 'Welcome'))), React.createElement("div", {
     className: "flex items-center gap-2"
   }, React.createElement("button", {
     onClick: () => setActiveNav('Settings'),
     "aria-label": "Settings",
-    className: "w-11 h-11 rounded-xl bg-th-accent text-th-on-accent font-bold flex items-center justify-center text-xs shadow cursor-pointer"
+    className: "w-11 h-11 md:w-9 md:h-9 rounded-full bg-th-elevated border border-th-line text-th-ink font-bold flex items-center justify-center text-xs cursor-pointer hover:border-th-accent transition-colors"
   }, (userSettings.name || 'S')[0].toUpperCase()))), activeSession && workoutOpen && React.createElement("div", {
     className: "fixed inset-0 z-50 bg-th-bg/95 backdrop-blur-xl overflow-y-auto safe-bottom"
   }, React.createElement("div", {
@@ -1788,15 +1906,21 @@ function App() {
         setActiveNav('Home');
       },
       "aria-label": "Back to Home, keep workout running",
-      className: "min-h-[44px] px-3 rounded-xl bg-th-elevated border border-th-line text-white text-xs font-bold shrink-0"
-    }, "\u2302 Home"), React.createElement("button", {
+      className: "min-h-[44px] px-3 rounded-xl bg-th-elevated border border-th-line text-white text-xs font-bold shrink-0 inline-flex items-center gap-1.5"
+    }, React.createElement(Icon, {
+      name: "home",
+      className: "w-3.5 h-3.5 shrink-0"
+    }), " Home"), React.createElement("button", {
       onClick: requestFinish,
       className: "px-3 min-h-[44px] rounded-xl bg-[#31D583] hover:bg-[#25B86F] text-th-bg text-xs font-black shrink-0"
     }, "Finish"), React.createElement("button", {
       onClick: () => setConfirmDiscard(true),
       "aria-label": "Discard workout",
-      className: "min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-[#F43F5E] text-sm font-black shrink-0"
-    }, "\u2715"));
+      className: "min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-[#F43F5E] text-sm font-black shrink-0 flex items-center justify-center"
+    }, React.createElement(Icon, {
+      name: "x",
+      className: "w-4 h-4"
+    })));
   })(), React.createElement("div", {
     className: "flex items-center gap-2 overflow-x-auto pb-1"
   }, React.createElement("span", {
@@ -1811,7 +1935,7 @@ function App() {
   }, "Stop ", fmtClock(timerSeconds))), React.createElement("div", {
     className: "space-y-4"
   }, activeSession.exercises.map((item, exIdx) => renderProgramExercise(item, exIdx))))), React.createElement("main", {
-    className: `flex-1 flex flex-col p-4 max-w-xl mx-auto w-full space-y-6 ${activeSession ? 'pb-16' : ''}`
+    className: `flex-1 flex flex-col p-4 md:p-8 max-w-xl md:max-w-3xl mx-auto w-full space-y-6 ${activeSession ? 'pb-16' : ''}`
   }, activeNav === 'Home' && React.createElement("div", {
     className: "space-y-5"
   }, showBackupReminder && React.createElement("div", {
@@ -1875,7 +1999,10 @@ function App() {
       className: `min-h-[52px] rounded-xl border px-1 py-1 flex flex-col items-center justify-center text-[10px] leading-tight ${cls}`
     }, React.createElement("span", {
       className: "font-black text-[11px]"
-    }, ws.status === 'completed' ? '✓' : `D${ws.day}`), React.createElement("span", {
+    }, ws.status === 'completed' ? React.createElement(Icon, {
+      name: "check",
+      className: "w-4 h-4"
+    }) : `D${ws.day}`), React.createElement("span", {
       className: "truncate w-full text-center"
     }, ws.plannedDate ? fmtShort(ws.plannedDate).split(' ')[0] : ''));
   })))), activeProgram && React.createElement("div", {
@@ -1929,8 +2056,11 @@ function App() {
       className: btn + 'bg-th-accent text-white'
     }, "Start Program");
     if (st === 'completed') return React.createElement("div", {
-      className: "text-xs font-bold text-[#31D583]"
-    }, "\u2713 All workouts completed");
+      className: "text-xs font-bold text-[#31D583] inline-flex items-center gap-1.5"
+    }, React.createElement(Icon, {
+      name: "check",
+      className: "w-3.5 h-3.5 shrink-0"
+    }), " All workouts completed");
     return React.createElement("div", {
       className: "flex gap-2"
     }, React.createElement("button", {
@@ -1950,7 +2080,7 @@ function App() {
     onClick: () => pdfInputRef.current && pdfInputRef.current.click(),
     disabled: importing,
     className: "w-full min-h-[48px] rounded-xl bg-th-accent text-th-on-accent text-sm font-black disabled:opacity-60"
-  }, importing ? 'Reading file…' : '＋ Import program file(s) (PDF or Excel)'), React.createElement("input", {
+  }, importing ? 'Reading file…' : 'Import program file(s) (PDF or Excel)'), React.createElement("input", {
     ref: pdfInputRef,
     type: "file",
     multiple: true,
@@ -1964,7 +2094,10 @@ function App() {
   }, importReport.map((r, i) => React.createElement("div", {
     key: i,
     className: `text-[11px] leading-snug ${r.ok ? 'text-[#31D583]' : 'text-[#F43F5E]'}`
-  }, r.ok ? '✓' : '✕', " ", r.file, ": ", r.msg)), React.createElement("button", {
+  }, React.createElement(Icon, {
+    name: r.ok ? 'check' : 'x',
+    className: "w-3 h-3 inline -mt-0.5 mr-1"
+  }), r.file, ": ", r.msg)), React.createElement("button", {
     onClick: () => setImportReport(null),
     className: "text-xs text-th-muted min-h-[44px]"
   }, "Dismiss")), Object.keys(library.programs).length > 1 && (() => {
@@ -2107,7 +2240,10 @@ function App() {
         equipment: on ? ownedEquipment.filter(x => x !== eq) : [...ownedEquipment, eq]
       }),
       className: `min-h-[44px] rounded-xl border text-xs font-bold ${on ? 'bg-th-accent border-th-accent text-th-on-accent' : 'bg-th-bg border-th-line text-th-muted'}`
-    }, on ? '✓ ' : '', eq);
+    }, on && React.createElement(Icon, {
+      name: "check",
+      className: "w-3.5 h-3.5 inline -mt-0.5 mr-1"
+    }), eq);
   }))), React.createElement("div", {
     className: "pt-3 border-t border-th-line space-y-2"
   }, React.createElement("div", {
@@ -2134,7 +2270,7 @@ function App() {
       e.target.value = '';
     }
   })))))), React.createElement("div", {
-    className: "fixed bottom-0 left-0 right-0 z-40"
+    className: "fixed bottom-0 left-0 right-0 md:left-60 z-40"
   }, activeSession && !workoutOpen && React.createElement("button", {
     onClick: () => setWorkoutOpen(true),
     "aria-label": "Return to active workout",
@@ -2149,10 +2285,28 @@ function App() {
     className: "flex items-center gap-3 shrink-0 text-xs tabular-nums font-bold"
   }, React.createElement("span", null, Math.floor(elapsedSeconds / 60), ":", String(elapsedSeconds % 60).padStart(2, '0')), timerRunning && React.createElement("span", {
     className: "px-1.5 py-0.5 rounded bg-white/20"
-  }, "Rest ", fmtClock(timerSeconds)), React.createElement("span", null, "Resume \u203A"))), React.createElement("nav", {
+  }, "Rest ", fmtClock(timerSeconds)), React.createElement("span", {
+    className: "inline-flex items-center"
+  }, "Resume", React.createElement(Icon, {
+    name: "chevron-right",
+    className: "w-4 h-4"
+  })))), React.createElement("nav", {
     "aria-label": "Bottom Navigation",
-    className: "bg-th-bg2/95 backdrop-blur-xl border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom"
-  }, [{
+    className: "app-nav bg-th-bg2/95 backdrop-blur-xl border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom md:fixed md:inset-y-0 md:left-0 md:w-60 md:flex-col md:items-stretch md:justify-start md:gap-0.5 md:border-t-0 md:border-r md:px-3 md:py-5 md:bg-th-bg2"
+  }, React.createElement("div", {
+    className: "hidden md:flex items-center gap-2.5 px-2 pb-5 mb-2 border-b border-th-line"
+  }, React.createElement("div", {
+    className: "w-9 h-9 rounded-lg bg-th-accent flex items-center justify-center shrink-0"
+  }, React.createElement(Icon, {
+    name: "dumbbell",
+    className: "w-5 h-5 text-th-on-accent"
+  })), React.createElement("div", {
+    className: "min-w-0"
+  }, React.createElement("div", {
+    className: "text-sm font-black tracking-[0.18em] text-th-ink"
+  }, "STRONGER"), React.createElement("div", {
+    className: "text-[10px] text-th-muted truncate"
+  }, userSettings.name || 'Training platform'))), [{
     id: 'Home',
     label: 'Home',
     icon: 'home'
@@ -2172,17 +2326,25 @@ function App() {
     id: 'Progress',
     label: 'Progress',
     icon: 'bar-chart-3'
+  }, {
+    id: 'Settings',
+    label: 'Settings',
+    icon: 'settings',
+    desktopOnly: true
   }].map(item => {
     const isActive = activeNav === item.id;
     return React.createElement("button", {
       key: item.id,
       onClick: () => setActiveNav(item.id),
-      className: `flex flex-col items-center justify-center py-1 px-4 rounded-xl transition-all cursor-pointer ${isActive ? 'text-th-accent' : 'text-th-muted hover:text-white'}`
-    }, React.createElement(Icon, {
+      "aria-current": isActive ? 'page' : undefined,
+      className: `nav-item relative flex-col items-center justify-center py-1 px-4 rounded-lg transition-colors cursor-pointer md:flex-row md:justify-start md:gap-3 md:py-2.5 md:px-3 md:w-full ${item.desktopOnly ? 'hidden md:flex md:mt-auto' : 'flex'} ${isActive ? 'text-th-accent md:bg-th-elevated' : 'text-th-muted hover:text-th-ink md:hover:bg-th-elevated/60'}`
+    }, isActive && React.createElement("span", {
+      className: "absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-th-accent md:left-0 md:top-1/2 md:-translate-y-1/2 md:translate-x-0 md:h-5 md:w-0.5"
+    }), React.createElement(Icon, {
       name: item.icon,
-      className: "w-5 h-5"
+      className: "w-5 h-5 md:w-4 md:h-4"
     }), React.createElement("span", {
-      className: "text-[10px] font-semibold mt-0.5"
+      className: "text-[10px] font-semibold mt-0.5 md:mt-0 md:text-xs md:font-medium"
     }, item.label));
   }))), confirmDiscard && React.createElement("div", {
     className: "fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"
@@ -2244,7 +2406,7 @@ function App() {
     },
     className: `flex-1 min-h-[44px] rounded-xl text-xs font-black ${confirmDialog.danger ? 'bg-[#F43F5E] text-white' : 'bg-th-accent text-th-on-accent'}`
   }, confirmDialog.confirmLabel)))), toast && React.createElement("div", {
-    className: "fixed bottom-20 left-4 right-4 z-50 bg-th-card border border-th-accent text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3"
+    className: "fixed bottom-20 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:w-96 z-50 bg-th-card border border-th-accent text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3"
   }, React.createElement("div", {
     className: "w-2 h-2 rounded-full bg-th-accent animate-ping"
   }), React.createElement("div", null, React.createElement("div", {
@@ -2253,10 +2415,5 @@ function App() {
     className: "text-[10px] text-th-muted"
   }, toast.message))));
 }
-applyTheme((() => {
-  try {
-    if (localStorage.getItem('stronger_skin') !== 'fitbod1' && resolveTheme(STORED.selectedTheme) === 'ember') return 'fitbod';
-  } catch (e) {}
-  return resolveTheme(STORED.selectedTheme);
-})());
+applyTheme(startTheme());
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));

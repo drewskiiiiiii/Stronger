@@ -18,8 +18,9 @@ Keep new screens consistent with these sizes (Tailwind classes in `src/app.jsx`;
 
 `node scripts/normalize-ui.js` re-applies the button/card/input sizing rules to `src/app.jsx` (safe to re-run).
 
-## Fitbod-style look (default theme "Fitbod Black")
-- Palette: true-black background, `#1C1C1E` cards, near-invisible borders (`th-line` is barely lighter than the card), one bright blue accent.
-- Shapes (tailwind.config.js): `rounded-xl` = 1rem (cards, inputs), `rounded-2xl` = 1.25rem; `src/input.css` turns every `min-h-[44px]` / `min-h-[48px]` button into a pill.
-- Font: system SF stack first, Inter as fallback.
-- Devices still on the old default (Stealth Ember) are moved to Fitbod Black once; every theme stays selectable in Settings.
+## Command look (default theme "Command")
+- Palette (tokens in `THEMES` in `src/app.jsx`): bg `#0B0F14`, panels `#111820`, elevated `#18212B`, borders `#293441`, accent `#4C9AFF`, text `#E8EDF3` / muted `#8995A3`. Status colours: green `#31D583` done, amber `#F59E0B` attention, red `#F43F5E` critical, blue accent = active/info. Older themes stay selectable; devices on Fitbod Black / Stealth Ember move to Command once (`SKIN_VERSION`).
+- Shapes: `rounded-lg` 8px, `rounded-xl`/`2xl` 10px, sheets 12px; buttons are no longer pills.
+- Type: Inter for UI, IBM Plex Mono for every `tabular-nums` value (timers, sets x reps, dates). Both fonts are optional (system fallback offline).
+- Layout: below 768px a bottom tab bar; from 768px the same `nav` becomes a 15rem left sidebar (with Settings) and the header shows the page title and date.
+- Global interaction states (hover, focus ring, active press, disabled) live in `src/input.css`; icons are Lucide paths in `ICONS` (no emoji in the UI).
