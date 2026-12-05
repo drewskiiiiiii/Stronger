@@ -18,9 +18,9 @@ Keep new screens consistent with these sizes (Tailwind classes in `src/app.jsx`;
 
 `node scripts/normalize-ui.js` re-applies the button/card/input sizing rules to `src/app.jsx` (safe to re-run).
 
-## Command look (default theme "Command")
-- Palette (tokens in `THEMES` in `src/app.jsx`): bg `#0B0F14`, panels `#111820`, elevated `#18212B`, borders `#293441`, accent `#4C9AFF`, text `#E8EDF3` / muted `#8995A3`. Status colours: green `#31D583` done, amber `#F59E0B` attention, red `#F43F5E` critical, blue accent = active/info. Older themes stay selectable; devices on Fitbod Black / Stealth Ember move to Command once (`SKIN_VERSION`).
-- Shapes: `rounded-lg` 8px, `rounded-xl`/`2xl` 10px, sheets 12px; buttons are no longer pills.
-- Type: Inter for UI, IBM Plex Mono for every `tabular-nums` value (timers, sets x reps, dates). Both fonts are optional (system fallback offline).
-- Layout: below 768px a bottom tab bar; from 768px the same `nav` becomes a 15rem left sidebar (with Settings) and the header shows the page title and date.
-- Global interaction states (hover, focus ring, active press, disabled) live in `src/input.css`; icons are Lucide paths in `ICONS` (no emoji in the UI).
+## Iron look (default theme "Iron")
+- Palette (tokens in `THEMES`, `src/app.jsx`): bg `#090A0B`, secondary `#111315`, cards `#181B1E`, borders `#292D31`, lime accent `#B5F23D`, text `#F4F5F2` / muted `#92989D`. Lime is reserved for completed sets, active selections, progress, PRs and the main action; amber/red are for warnings/destructive. Command, Fitbod, Steel and the other themes stay selectable; devices on an older default move to Iron once (`SKIN_VERSION`).
+- Small radii (6-8px), 1px borders, no blur/glass, Inter with tabular numerals (`tabular-nums`), large numerals for set weight/reps and dashboard stats.
+- Layout: bottom tab bar below 768px, left sidebar from 768px. Home = next workout + Start, streak / weekly volume / program / week tiles, recent PRs, upcoming workouts (numbers come from `dashStats`).
+- Stats: lime SVG `LineChart` per exercise, volume bars with axis, 8-week consistency bars.
+- Motion (`src/input.css`): 180ms screen fade, set-complete pop, bar grow, reveal. All disabled under prefers-reduced-motion.

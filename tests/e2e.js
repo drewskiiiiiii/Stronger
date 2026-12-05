@@ -150,7 +150,7 @@ const ok = (name, cond) => { cond ? passed++ : failed++; console.log(cond ? 'PAS
     const accentBefore = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim());
     await p.getByRole('radio', { name: 'Titan Gold' }).click();
     const accentAfter = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim());
-    ok('choosing a theme changes the accent colour variable', accentBefore === '76 154 255' && accentAfter === '224 165 38');
+    ok('choosing a theme changes the accent colour variable', accentBefore === '181 242 61' && accentAfter === '224 165 38');
     ok('themed elements really use it', await p.evaluate(() => { const el = document.querySelector('.bg-th-accent'); return !el || getComputedStyle(el).backgroundColor === 'rgb(224, 165, 38)'; }));
     await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
     ok('theme persists after reload', await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim()) === '224 165 38');
@@ -206,6 +206,27 @@ const ok = (name, cond) => { cond ? passed++ : failed++; console.log(cond ? 'PAS
     ok('upgrade drops a stuck sample workout', migrated.activeSession === null);
     ok('greeting no longer uses a placeholder name', await up.getByText('Welcome').isVisible() && !(await up.locator('body').innerText()).includes('John'));
     await u.browser.close(); srv3.close();
+
+    // --- dashboard + statistics computed from logged workouts (streak, weekly volume, PR, chart) ---
+    const srv4 = await startServer();
+    const d = await launch();
+    const dp = await d.ctx.newPage(); const derrs = []; dp.on('pageerror', e => derrs.push(e.message));
+    await dp.goto(srv4.url, { waitUntil: 'domcontentloaded' });
+    await dp.evaluate(() => {
+        const iso = (back) => { const x = new Date(); x.setDate(x.getDate() - back); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+        const log = (id, back, w) => ({ id, sessionId: id, date: iso(back), workoutName: 'Upper', durationMin: 50, totalVolumeLb: w * 10, exercises: [{ name: 'Test Press', sets: [{ type: 'working', weight: w, unit: 'lb', reps: 10 }] }] });
+        // today (this week), 7 days ago (last week), 14 days ago: 3-week streak; newest set is a PR over the older ones
+        const logs = [log('a', 0, 150), log('b', 7, 140), log('c', 14, 135)];
+        localStorage.setItem('stronger.state', JSON.stringify({ schemaVersion: 3, workoutLogs: logs, userSettings: { unit: 'lb' } }));
+    });
+    await dp.reload({ waitUntil: 'domcontentloaded' }); await dp.waitForTimeout(1200);
+    const home = await dp.locator('main').innerText();
+    ok('dashboard shows a 3-week streak', /Training streak\s*3\s*weeks/.test(home));
+    ok('dashboard shows a recent PR', /recent personal records/i.test(home) && /Test Press/.test(home) && /150 lb × 10/.test(home));
+    await dp.locator('nav').getByText('Progress', { exact: true }).click(); await dp.waitForTimeout(500);
+    ok('stats draw the strength line chart and consistency', (await dp.locator('svg[role=img]').count()) === 1 && await dp.getByText(/Consistency/).isVisible());
+    ok('dashboard: no page errors', derrs.length === 0);
+    await d.browser.close(); srv4.close();
 
     // --- offline: service worker serves the app without a network ---
     const srv2 = await startServer();

@@ -35,6 +35,7 @@
 
         // Every colour in the UI comes from these tokens (CSS variables), so a theme changes the whole app.
         const THEMES = {
+            iron:     { name: 'Iron',           bg: '#090A0B', bg2: '#111315', card: '#181B1E', elevated: '#202428', line: '#292D31', accent: '#B5F23D', accentHover: '#C7F760', ink: '#F4F5F2', muted: '#92989D', onAccent: '#090A0B' },
             command:  { name: 'Command',        bg: '#0B0F14', bg2: '#111820', card: '#111820', elevated: '#18212B', line: '#293441', accent: '#4C9AFF', accentHover: '#7BB6FF', ink: '#E8EDF3', muted: '#8995A3', onAccent: '#0B0F14' },
             fitbod:   { name: 'Fitbod Black',   bg: '#000000', bg2: '#0B0B0D', card: '#1C1C1E', elevated: '#2A2A2D', line: '#27272A', accent: '#2F7BFF', accentHover: '#5A95FF', ink: '#FFFFFF', muted: '#A1A1AA', onAccent: '#FFFFFF' },
             ember:    { name: 'Stealth Ember',  bg: '#0A0A0B', bg2: '#101012', card: '#161618', elevated: '#1F1F22', line: '#2C2C31', accent: '#FF4D1F', accentHover: '#FF6B3D', ink: '#F5F5F4', muted: '#9C9CA4', onAccent: '#0A0A0B' },
@@ -43,7 +44,7 @@
             blood:    { name: 'Blood Red',      bg: '#0B0909', bg2: '#121010', card: '#191515', elevated: '#232020', line: '#352E2E', accent: '#F0343C', accentHover: '#FF5A60', ink: '#FAF5F5', muted: '#A39A9A', onAccent: '#FFFFFF' },
             gold:     { name: 'Titan Gold',     bg: '#0B0A08', bg2: '#12110E', card: '#181612', elevated: '#22201A', line: '#35322A', accent: '#E0A526', accentHover: '#F0BC45', ink: '#FBF8F1', muted: '#A39E92', onAccent: '#140E02' }
         };
-        const DEFAULT_THEME = 'command';
+        const DEFAULT_THEME = 'iron';
         const LEGACY_THEME_KEYS = { blue: 'ember', emerald: 'steel', crimson: 'blood', gold: 'gold', violet: 'graphite' }; // keys from earlier versions
         const resolveTheme = (k) => (THEMES[k] ? k : (LEGACY_THEME_KEYS[k] || DEFAULT_THEME));
         const hexToRgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ');
@@ -56,12 +57,12 @@
             if (meta) meta.setAttribute('content', t.bg);
         };
 
-        // One-time move to the Command look for devices still on an older default (Fitbod Black / Stealth Ember); later choices are kept.
-        const SKIN_VERSION = 'command1';
+        // One-time move to the Iron look for devices still on an older default (Fitbod Black / Stealth Ember / Command); later choices are kept.
+        const SKIN_VERSION = 'iron1';
         const startTheme = () => {
             const t = resolveTheme(STORED.selectedTheme);
             let moved = false; try { moved = localStorage.getItem('stronger_skin') === SKIN_VERSION; } catch (e) { /* ignore */ }
-            return !moved && (t === 'ember' || t === 'fitbod') ? 'command' : t;
+            return !moved && (t === 'ember' || t === 'fitbod' || t === 'command') ? 'iron' : t;
         };
 
         const INITIAL_WORKOUT_LOGS = []; // history starts empty; nothing is pre-filled
@@ -71,9 +72,9 @@
         const intensityLabel = (i) => i ? (i.type === 'RPE' ? `RPE ${i.raw}` : i.type === 'RIR' ? `RIR ${i.raw}` : i.type === '%1RM' ? `${i.raw} 1RM` : i.raw) : 'unspecified';
         const STATUS_META = {
             not_started: { label: 'Not Started', cls: 'bg-th-elevated text-th-muted' },
-            in_progress: { label: 'In Progress', cls: 'bg-th-accent/20 text-th-accent' },
+            in_progress: { label: 'In Progress', cls: 'bg-white/10 text-th-ink' },
             paused: { label: 'Paused', cls: 'bg-[#F59E0B]/20 text-[#F59E0B]' },
-            completed: { label: 'Completed', cls: 'bg-[#31D583]/20 text-[#31D583]' }
+            completed: { label: 'Completed', cls: 'bg-th-accent/20 text-th-accent' }
         };
         const StatusBadge = ({ status }) => {
             const m = STATUS_META[status] || STATUS_META.not_started;
@@ -96,7 +97,7 @@
                         {m.level && <span className="px-2 py-0.5 rounded-md bg-th-bg border border-th-line">{m.level}</span>}
                     </div>
                     <div className="flex items-center justify-between text-[11px]">
-                        {isActive ? <span className="font-bold text-[#31D583] inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#31D583]"></span>Active program</span> : <span className="text-th-muted">Level, focus &amp; equipment: unspecified in source</span>}
+                        {isActive ? <span className="font-bold text-th-accent inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-th-accent"></span>Active program</span> : <span className="text-th-muted">Level, focus &amp; equipment: unspecified in source</span>}
                         {flagged > 0 && <span className="text-[#F59E0B] font-semibold inline-flex items-center gap-1"><Icon name="alert-triangle" className="w-3.5 h-3.5 shrink-0" /> {flagged} to review</span>}
                     </div>
                 </button>
@@ -168,7 +169,7 @@
                         <div className="space-y-2">
                             <button onClick={() => setShowInstr(!showInstr)} className="w-full min-h-[44px] flex items-center justify-between text-xs font-bold text-white"><span>Instructions from the source ({program.instructions.length} {program.source.kind === 'spreadsheet' ? 'notes' : 'pages'})</span><span className="text-th-muted"><Icon name={showInstr ? 'chevron-up' : 'chevron-down'} className="w-4 h-4 inline" /></span></button>
                             {showInstr && program.instructions.map((sec, si) => (
-                                <div key={si} className="bg-th-card border border-th-line rounded-xl">
+                                <div key={si} className="bg-th-card border border-th-line rounded-xl reveal">
                                     <button onClick={() => setOpenSection(openSection === si ? null : si)} className="w-full min-h-[44px] px-4 flex items-center justify-between text-left text-xs font-bold text-white">
                                         <span className="truncate">{sec.title || sec.lines[0]}</span><span className="text-th-muted ml-2 shrink-0">{sec.page ? `p.${sec.page} ` : ''}<Icon name={openSection === si ? 'chevron-up' : 'chevron-down'} className="w-4 h-4 inline" /></span>
                                     </button>
@@ -190,6 +191,44 @@
         const todayStr = () => toDateStr(new Date());
         const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const fmtShort = (s) => { const d = parseDate(s); return `${WEEKDAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`; };
+        // Dashboard numbers from logged workouts only (pure). Weeks start Monday; the streak is consecutive weeks with a workout.
+        const LB_PER_KG = 2.20462;
+        const weekStartOf = (s) => addDays(s, -((parseDate(s).getDay() + 6) % 7));
+        const dashStats = (logs, today) => {
+            const weeks = {};
+            logs.forEach(l => { const w = weeks[weekStartOf(l.date)] = weeks[weekStartOf(l.date)] || { n: 0, vol: 0 }; w.n++; w.vol += l.totalVolumeLb || 0; });
+            const thisWeek = weekStartOf(today);
+            let streak = 0, k = weeks[thisWeek] ? thisWeek : addDays(thisWeek, -7);
+            while (weeks[k]) { streak++; k = addDays(k, -7); }
+            const lbOf = (x) => (x.weight || 0) * (x.unit === 'kg' ? LB_PER_KG : 1);
+            const top = {}, prs = [];
+            logs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).forEach(l => l.exercises.forEach(e => {
+                const work = e.sets.filter(x => x.type !== 'warmup' && x.reps > 0 && lbOf(x) > 0);
+                if (!work.length) return;
+                const b = work.reduce((a, c) => (lbOf(c) > lbOf(a) ? c : a));
+                if (top[e.name] !== undefined && lbOf(b) > top[e.name]) prs.push({ name: e.name, date: l.date, lb: lbOf(b), reps: b.reps });
+                top[e.name] = Math.max(top[e.name] || 0, lbOf(b));
+            }));
+            return { weeks, thisWeek, streak, weekVolumeLb: (weeks[thisWeek] || { vol: 0 }).vol, prs: prs.reverse().slice(0, 3) };
+        };
+        // Minimal line chart (lime on dark, light gridlines, labelled axes). points: [{ label, value }]
+        const LineChart = ({ points, unit }) => {
+            const W = 320, H = 130, L = 34, B = 18, T = 8, R = 8;
+            const vals = points.map(p => p.value), lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+            const x = (i) => L + (points.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (points.length - 1));
+            const y = (v) => T + (1 - (v - lo) / span) * (H - T - B);
+            const grid = [lo, lo + span / 2, hi];
+            return (
+                <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Best set weight over time, ${points.length} sessions`}>
+                    {grid.map((g, i) => <g key={i}><line x1={L} x2={W - R} y1={y(g)} y2={y(g)} stroke="rgb(var(--c-line))" strokeWidth="1" /><text x={L - 4} y={y(g) + 3} textAnchor="end" fontSize="9" fill="rgb(var(--c-muted))" className="tabular-nums">{Math.round(g)}</text></g>)}
+                    {points.length > 1 && <polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} fill="none" stroke="rgb(var(--c-accent))" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
+                    {points.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.value)} r="3" fill="rgb(var(--c-accent))" />)}
+                    <text x={x(0)} y={H - 4} textAnchor={points.length > 1 ? 'start' : 'middle'} fontSize="9" fill="rgb(var(--c-muted))">{points[0].label}</text>
+                    {points.length > 1 && <text x={x(points.length - 1)} y={H - 4} textAnchor="end" fontSize="9" fill="rgb(var(--c-muted))">{points[points.length - 1].label}</text>}
+                    <text x={W - R} y={T + 2} textAnchor="end" fontSize="9" fill="rgb(var(--c-muted))">{unit}</text>
+                </svg>
+            );
+        };
         const normName = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         const sessionKeyOf = (week, day) => `w${week}d${day}`;
         const defaultWeekdays = (n) => ({ 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6], 7: [0, 1, 2, 3, 4, 5, 6] }[n] || [1, 2, 3, 4, 5, 6].slice(0, n));
@@ -285,7 +324,7 @@
             sessions.forEach(s => { const k = s.status === 'completed' && s.completedDate ? s.completedDate : s.plannedDate; if (k) (byDate[k] = byDate[k] || []).push(s); });
             const logDates = new Set(logs.map(l => l.date));
             const nextKey = (sessions.find(s => s.status === 'planned') || {}).key;
-            const dotCls = (s) => s.status === 'completed' ? 'bg-[#31D583]' : s.status === 'skipped' ? 'bg-th-muted' : s.missed ? 'bg-[#F43F5E]' : 'bg-th-accent';
+            const dotCls = (s) => s.status === 'completed' ? 'bg-th-accent' : s.status === 'skipped' ? 'bg-th-muted' : s.missed ? 'bg-[#F43F5E]' : 'bg-th-accent';
             const daySessions = byDate[selected] || [];
             const doneCount = sessions.filter(s => s.status === 'completed').length;
             const nextSession = sessions.find(s => s.status === 'planned');
@@ -325,7 +364,7 @@
                         </div>
                         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[10px] text-th-muted">
                             <span><span className="inline-block w-2 h-2 rounded-full bg-th-accent mr-1"></span>Scheduled</span>
-                            <span><span className="inline-block w-2 h-2 rounded-full bg-[#31D583] mr-1"></span>Completed</span>
+                            <span><span className="inline-block w-2 h-2 rounded-full bg-th-accent mr-1"></span>Completed</span>
                             <span><span className="inline-block w-2 h-2 rounded-full bg-[#F43F5E] mr-1"></span>Missed</span>
                             <span><span className="inline-block w-2 h-2 rounded-full bg-th-muted mr-1"></span>Skipped</span>
                         </div>
@@ -340,7 +379,7 @@
                                         <div className="text-sm font-bold text-white">{s.label}</div>
                                         <div className="text-[11px] text-th-muted">Week {s.week}{s.deload ? ' (deload)' : ''} · Day {s.day} · {s.exercises.length} exercises</div>
                                         {s.rescheduled && <div className="text-[10px] text-[#F59E0B]">Rescheduled</div>}
-                                        {s.status === 'completed' && <div className="text-[10px] text-[#31D583]">Completed {s.completedDate}{s.completedDate !== s.plannedDate ? ` (planned ${s.plannedDate})` : ''}</div>}
+                                        {s.status === 'completed' && <div className="text-[10px] text-th-accent">Completed {s.completedDate}{s.completedDate !== s.plannedDate ? ` (planned ${s.plannedDate})` : ''}</div>}
                                         {s.missed && <div className="text-[10px] text-[#F43F5E]">Missed — still pending; nothing was skipped automatically</div>}
                                         {s.status === 'skipped' && <div className="text-[10px] text-th-muted">Skipped by you</div>}
                                     </div>
@@ -383,7 +422,7 @@
                             <div className="text-th-muted">Prescribed (stays on record)</div>
                             <div className="text-white font-bold">{item.name} · {item.prescribed.workingSets ?? '?'} × {item.prescribed.reps ?? '?'}</div>
                         </div>
-                        {item.substitution && <button onClick={onRestore} className="w-full min-h-[44px] rounded-xl bg-th-elevated border border-[#31D583]/40 text-[#31D583] text-xs font-bold">Restore original: {item.name}</button>}
+                        {item.substitution && <button onClick={onRestore} className="w-full min-h-[44px] rounded-xl bg-th-elevated border border-th-accent/40 text-th-accent text-xs font-bold">Restore original: {item.name}</button>}
                         {(item.prescribed.sourceGuidance || []).length > 0 && (
                             <div className="bg-th-bg border border-th-line rounded-xl p-3 space-y-1.5">
                                 <div className="text-[11px] font-bold text-white">What the program PDF says</div>
@@ -498,6 +537,9 @@
             const exNames = Object.keys(perf).sort();
             const chosen = perf[exName] ? exName : exNames[0];
             const series = chosen ? perf[chosen] : [];
+            const dash = dashStats(logs, todayStr());
+            const conWeeks = Array.from({ length: 8 }, (_, i) => { const k = addDays(dash.thisWeek, -7 * (7 - i)); return { k, n: (dash.weeks[k] || { n: 0 }).n }; });
+            const maxN = Math.max(1, ...conWeeks.map(w => w.n));
             const prWeight = series.length ? Math.max(...series.map(x => x.weight)) : 0;
             const deloadLines = program ? [...(program.weeks.filter(w => w.deload).length ? [`Deload week(s): ${program.weeks.filter(w => w.deload).map(w => w.week).join(', ')}`] : []), ...program.instructions.flatMap(sec => sec.lines.filter(l => /deload/i.test(l)).map(l => `${sec.page ? 'p.' + sec.page : (sec.title || 'note')}: ${l}`))] : [];
             return (
@@ -511,7 +553,7 @@
                         <div className="bg-th-card border border-th-line rounded-xl p-4 space-y-2">
                             <div className="flex items-center justify-between"><div className="text-sm font-black text-white">{program.name}</div><StatusBadge status={prog.status} /></div>
                             <div className="text-[11px] text-th-muted">Week {(sessions.find(x => x.status === 'planned') || { week: program.weeks.length }).week} of {program.weeks.length} · {done} of {sessions.length} workouts completed{skipped ? ` · ${skipped} skipped` : ''}</div>
-                            <div className="w-full bg-th-bg h-2 rounded-full overflow-hidden"><div className="bg-[#31D583] h-full" style={{ width: `${sessions.length ? (done / sessions.length) * 100 : 0}%` }}></div></div>
+                            <div className="w-full bg-th-bg h-2 rounded-full overflow-hidden"><div className="bg-th-accent h-full bar-fill" style={{ width: `${sessions.length ? (done / sessions.length) * 100 : 0}%` }}></div></div>
                             <div className="text-[11px] text-th-muted">{sessions.length ? Math.round((done / sessions.length) * 100) : 0}% complete</div>
                             <div className="text-[11px] text-th-muted">Deload / progression: {deloadLines.length ? deloadLines.join(' · ') : 'no deload instructions found in the imported text; weekly changes follow the prescriptions in the program detail.'}</div>
                         </div>
@@ -519,18 +561,30 @@
                     <div className="bg-th-card border border-th-line rounded-xl p-4 space-y-2">
                         <div className="text-xs font-bold text-white">Training volume (working sets you logged)</div>
                         {weekKeys.length === 0 ? <div className="text-[11px] text-th-muted">No logged workouts yet.</div> : (
-                            <div className="h-32 flex items-end gap-2">
-                                {weekKeys.map(k => <div key={k} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
-                                    <div className="w-full bg-th-accent rounded-t-sm" style={{ height: `${Math.max(4, (byWeek[k] / maxVol) * 80)}%` }}></div>
-                                    <div className="text-[10px] text-th-muted">{k}</div></div>)}
+                            <div className="flex gap-2">
+                                <div className="flex flex-col justify-between h-32 pb-5 text-[9px] text-th-muted tabular-nums text-right shrink-0"><span>{Math.round(toUnit(maxVol)).toLocaleString()}</span><span>0</span></div>
+                                <div className="h-32 flex-1 flex items-end gap-2 border-b border-th-line" style={{ backgroundImage: 'linear-gradient(rgb(var(--c-line)) 1px, transparent 1px)', backgroundSize: '100% 50%', backgroundRepeat: 'no-repeat' }}>
+                                    {weekKeys.map(k => <div key={k} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
+                                        <div className="w-full bg-th-accent rounded-t-sm bar-fill" style={{ height: `${Math.max(4, (byWeek[k] / maxVol) * 80)}%` }}></div>
+                                        <div className="text-[10px] text-th-muted tabular-nums">{k}</div></div>)}
+                                </div>
                             </div>
                         )}
                         {weekKeys.length > 0 && <div className="text-[10px] text-th-muted">Total {Math.round(toUnit(Object.values(byWeek).reduce((a, b) => a + b, 0))).toLocaleString()} {unit}</div>}
                     </div>
                     <div className="bg-th-card border border-th-line rounded-xl p-4 space-y-2">
+                        <div className="text-xs font-bold text-white">Consistency <span className="text-th-muted font-normal">· workouts per week, last 8 weeks</span></div>
+                        <div className="h-16 flex items-end gap-1.5">
+                            {conWeeks.map(w => <div key={w.k} className="flex-1 flex flex-col items-center justify-end h-full gap-1" title={`Week of ${fmtShort(w.k)}: ${w.n}`}>
+                                <div className={`w-full rounded-t-sm bar-fill ${w.n ? 'bg-th-accent' : 'bg-th-line'}`} style={{ height: `${w.n ? Math.max(12, (w.n / maxN) * 100) : 6}%` }}></div></div>)}
+                        </div>
+                        <div className="flex justify-between text-[10px] text-th-muted tabular-nums"><span>{fmtShort(conWeeks[0].k)}</span><span>{dash.streak} week streak</span><span>this week</span></div>
+                    </div>
+                    <div className="bg-th-card border border-th-line rounded-xl p-4 space-y-2">
                         <div className="text-xs font-bold text-white">Exercise performance</div>
                         {exNames.length === 0 ? <div className="text-[11px] text-th-muted">Log a workout to see exercise trends.</div> : (<>
                             <select value={chosen} onChange={e => setExName(e.target.value)} className="w-full min-h-[44px] bg-th-bg border border-th-line rounded-xl px-3 text-white">{exNames.map(n => <option key={n} value={n}>{n}</option>)}</select>
+                            <LineChart points={series.map(x => ({ label: fmtShort(x.date), value: toUnit(x.unit === 'kg' ? x.weight * LB_PER_KG : x.weight) }))} unit={unit} />
                             {series.map((x, i) => <div key={i} className="flex justify-between text-[11px]"><span className="text-th-muted">{x.date}</span><span className="text-white tabular-nums">{x.weight} {x.unit} × {x.reps}{x.weight === prWeight && prWeight > 0 && series.length > 1 ? ' · best logged' : ''}</span></div>)}
                             <div className="text-[10px] text-th-muted">Best set per session, from your logged working sets only.</div>
                         </>)}
@@ -628,6 +682,9 @@
             const curWeekNum = nextProgramSession ? nextProgramSession.week : (activeSessions.length ? activeSessions[activeSessions.length - 1].week : null);
             const weekSessions = activeSessions.filter(x => x.week === curWeekNum);
             const programDone = activeSessions.filter(x => x.status === 'completed').length;
+            const stats = useMemo(() => dashStats(workoutLogs, todayStr()), [workoutLogs]);
+            const upcoming = activeSessions.filter(x => x.status === 'planned' && x !== nextProgramSession).slice(0, 3);
+            const showUnit = (lb) => (userSettings.unit === 'kg' ? lb / LB_PER_KG : lb);
             const daysSince = (iso) => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
             const hasData = Object.keys(library.programs).length > 0 || workoutLogs.length > 0;
             const showBackupReminder = hasData && !(userSettings.backupSnoozeUntil && userSettings.backupSnoozeUntil > Date.now()) && (!userSettings.lastBackupAt || daysSince(userSettings.lastBackupAt) >= 7);
@@ -921,9 +978,9 @@
                                 const word = isWarm ? 'Warm-up' : st.type === 'drop' ? 'Drop' : st.type === 'myo' ? 'Myo-rep' : st.extra ? 'Extra' : 'Working';
                                 const rowCls = isWarm
                                     ? (st.completed ? 'bg-th-elevated border-dashed border-th-line' : 'bg-th-bg/40 border-dashed border-th-line')
-                                    : (st.completed ? 'bg-[#31D583]/10 border-[#31D583]/30' : 'bg-th-bg border-th-line') + ' border-l-4 ' + (isTech ? 'border-l-[#F59E0B]' : 'border-l-th-accent');
+                                    : (st.completed ? 'bg-th-accent/10 border-th-accent/30' : 'bg-th-bg border-th-line') + ' border-l-4 ' + (isTech ? 'border-l-[#F59E0B]' : st.completed ? 'border-l-th-accent' : 'border-l-th-line');
                                 const wordCls = isWarm ? 'text-th-muted' : isTech ? 'text-[#F59E0B]' : 'text-th-accent';
-                                const doneCls = isWarm ? 'bg-th-muted text-th-bg' : 'bg-[#31D583] text-th-bg';
+                                const doneCls = (isWarm ? 'bg-th-muted text-th-bg' : 'bg-th-accent text-th-on-accent') + ' set-done';
                                 return (
                                     <React.Fragment key={st.id}>
                                         {header && (
@@ -934,8 +991,8 @@
                                         )}
                                         <div className={`grid grid-cols-[56px_1fr_1fr_44px] gap-2 items-center p-2 rounded-xl border ${rowCls}`}>
                                             <span className="leading-tight"><span className={`block text-[10px] font-black uppercase tracking-wide ${wordCls}`}>{word}</span><span className="block text-sm font-black text-white">{st.setNumber}</span></span>
-                                            <input type="number" inputMode="decimal" value={st.weight} placeholder={st.type === 'drop' ? dropHint : placeholderWeight(st, setIdx)} aria-label={`${word} set ${st.setNumber} weight`} onChange={e => updateSet(exIdx, setIdx, { weight: e.target.value })} className="w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold" />
-                                            <input type="number" inputMode="numeric" value={st.reps} placeholder={isWarm ? 'reps' : (pr.reps || 'reps')} aria-label={`${word} set ${st.setNumber} reps`} onChange={e => updateSet(exIdx, setIdx, { reps: e.target.value })} className="w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold" />
+                                            <input type="number" inputMode="decimal" value={st.weight} placeholder={st.type === 'drop' ? dropHint : placeholderWeight(st, setIdx)} aria-label={`${word} set ${st.setNumber} weight`} onChange={e => updateSet(exIdx, setIdx, { weight: e.target.value })} className="w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold text-xl" />
+                                            <input type="number" inputMode="numeric" value={st.reps} placeholder={isWarm ? 'reps' : (pr.reps || 'reps')} aria-label={`${word} set ${st.setNumber} reps`} onChange={e => updateSet(exIdx, setIdx, { reps: e.target.value })} className="w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold text-xl" />
                                             <button onClick={() => toggleProgramSet(exIdx, setIdx)} aria-label={`Complete set (${word} ${st.setNumber})`} className={`h-11 w-11 rounded-xl text-base font-black ${st.completed ? doneCls : 'bg-th-elevated text-th-muted'}`}><Icon name="check" className="w-5 h-5 mx-auto" /></button>
                                         </div>
                                         {isWarm && canAddWarm && (!item.sets[setIdx + 1] || item.sets[setIdx + 1].type !== 'warmup') && addWarmBtn}
@@ -961,10 +1018,10 @@
                 <div className="bg-th-bg text-th-ink min-h-screen flex flex-col w-full font-sans antialiased pb-24 md:pb-0 md:pl-60">
                     
                     {/* TOP HEADER (Optimized for iPhone notch & touch) */}
-                    <header className="px-4 md:px-8 py-2.5 border-b border-th-line bg-th-bg2/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 safe-top">
+                    <header className="px-4 md:px-8 py-2.5 border-b border-th-line bg-th-bg2/90 sticky top-0 z-30 flex items-center justify-between gap-3 safe-top">
                         <div className="hidden md:block min-w-0">
                             <h1 className="text-base font-bold tracking-tight text-th-ink truncate">{activeNav}</h1>
-                            <p className="text-[11px] text-th-muted font-mono tabular-nums">{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                            <p className="text-[11px] text-th-muted tabular-nums">{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</p>
                         </div>
                         <div className="flex md:hidden items-center gap-2.5">
                             <div className="w-10 h-10 rounded-lg bg-th-accent flex items-center justify-center shrink-0">
@@ -985,7 +1042,7 @@
 
                     {/* ACTIVE WORKOUT OVERLAY (Optimized for gym thumb usage) */}
                     {activeSession && workoutOpen && (
-                        <div className="fixed inset-0 z-50 bg-th-bg/95 backdrop-blur-xl overflow-y-auto safe-bottom">
+                        <div className="fixed inset-0 z-50 bg-th-bg overflow-y-auto safe-bottom">
                             {/* opaque strip so nothing scrolls under the clock / Dynamic Island */}
                             <div className="fixed top-0 left-0 right-0 z-30 bg-th-bg" style={{ height: 'env(safe-area-inset-top)' }}></div>
                             <div className="max-w-xl mx-auto w-full px-4 pb-4 space-y-4" style={{ paddingTop: 'max(env(safe-area-inset-top), 12px)' }}>
@@ -1001,10 +1058,10 @@
                                         <div className="sticky z-20 bg-th-card border border-th-line rounded-xl p-2 flex items-center gap-2 shadow-xl" style={{ top: 'max(env(safe-area-inset-top), 12px)' }}>
                                             <div className="min-w-0 flex-1 pl-1">
                                                 <div className="text-sm font-black text-white tabular-nums">{Math.floor(elapsedSeconds / 60)}m {elapsedSeconds % 60}s</div>
-                                                <div className="text-[11px] text-th-muted tabular-nums truncate">Rest <strong className="text-[#31D583]">{fmtClock(timerSeconds)}</strong> · {done}/{work.length} sets</div>
+                                                <div className="text-[11px] text-th-muted tabular-nums truncate">Rest <strong className="text-th-accent">{fmtClock(timerSeconds)}</strong> · {done}/{work.length} sets</div>
                                             </div>
                                             <button onClick={() => { setWorkoutOpen(false); setActiveNav('Home'); }} aria-label="Back to Home, keep workout running" className="min-h-[44px] px-3 rounded-xl bg-th-elevated border border-th-line text-white text-xs font-bold shrink-0 inline-flex items-center gap-1.5"><Icon name="home" className="w-3.5 h-3.5 shrink-0" /> Home</button>
-                                            <button onClick={requestFinish} className="px-3 min-h-[44px] rounded-xl bg-[#31D583] hover:bg-[#25B86F] text-th-bg text-xs font-black shrink-0">Finish</button>
+                                            <button onClick={requestFinish} className="px-3 min-h-[44px] rounded-xl bg-th-accent hover:bg-th-accent-hover text-th-on-accent text-xs font-black shrink-0">Finish</button>
                                             <button onClick={() => setConfirmDiscard(true)} aria-label="Discard workout" className="min-w-[44px] min-h-[44px] rounded-xl bg-th-elevated text-[#F43F5E] text-sm font-black shrink-0 flex items-center justify-center"><Icon name="x" className="w-4 h-4" /></button>
                                         </div>
                                     );
@@ -1045,9 +1102,10 @@
                                 )}
                                 {activeProgram && (
                                     <div className="bg-th-card border border-th-accent/40 rounded-xl p-4 space-y-2">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-th-accent">Active program · {activeProgram.name}</div>
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-th-accent">{nextProgramSession && nextProgramSession.plannedDate === todayStr() ? 'Today' : 'Up next'} · Active program · {activeProgram.name}</div>
                                         {nextProgramSession ? (<>
-                                            <div className="text-sm font-black text-white">Week {nextProgramSession.week} · Day {nextProgramSession.day} · {nextProgramSession.label}</div>
+                                            <div className="text-xl font-bold text-white leading-tight">{nextProgramSession.label}</div>
+                                            <div className="text-xs text-th-muted tabular-nums">Week {nextProgramSession.week} · Day {nextProgramSession.day}</div>
                                             <div className="text-[11px] text-th-muted">{nextProgramSession.plannedDate ? (nextProgramSession.plannedDate === todayStr() ? 'Scheduled today' : nextProgramSession.missed ? `Missed — was planned ${fmtShort(nextProgramSession.plannedDate)} (still pending)` : `Planned ${fmtShort(nextProgramSession.plannedDate)}`) : ''}</div>
                                             <div className="flex gap-2 pt-1">
                                                 <button onClick={() => startProgramWorkout(nextProgramSession)} className="flex-1 min-h-[48px] rounded-xl bg-th-accent text-th-on-accent text-sm font-bold">{activeSession ? 'Return to workout' : 'Start workout'}</button>
@@ -1060,7 +1118,7 @@
                                                 <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${weekSessions.length}, minmax(0, 1fr))` }}>
                                                     {weekSessions.map(ws => {
                                                         const isToday = ws.plannedDate === todayStr();
-                                                        const cls = ws.status === 'completed' ? 'bg-[#31D583]/20 border-[#31D583]/50 text-[#31D583]' : ws.status === 'skipped' ? 'bg-th-elevated border-th-line text-th-muted' : ws.missed ? 'bg-[#F43F5E]/15 border-[#F43F5E]/50 text-[#F43F5E]' : isToday ? 'bg-th-accent/20 border-th-accent text-white' : 'bg-th-bg border-th-line text-th-muted';
+                                                        const cls = ws.status === 'completed' ? 'bg-th-accent/20 border-th-accent/50 text-th-accent' : ws.status === 'skipped' ? 'bg-th-elevated border-th-line text-th-muted' : ws.missed ? 'bg-[#F43F5E]/15 border-[#F43F5E]/50 text-[#F43F5E]' : isToday ? 'bg-th-accent/20 border-th-accent text-white' : 'bg-th-bg border-th-line text-th-muted';
                                                         return (
                                                             <button key={ws.key} onClick={() => setActiveNav('Calendar')} aria-label={`${ws.label} ${ws.status}`} className={`min-h-[52px] rounded-xl border px-1 py-1 flex flex-col items-center justify-center text-[10px] leading-tight ${cls}`}>
                                                                 <span className="font-black text-[11px]">{ws.status === 'completed' ? <Icon name="check" className="w-4 h-4" /> : `D${ws.day}`}</span>
@@ -1075,18 +1133,52 @@
                                 )}
 
                                 {/* SUMMARY METRICS (real data) */}
-                                {activeProgram && (
+                                {(activeProgram || workoutLogs.length > 0) && (
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="p-4 rounded-xl bg-th-card border border-th-line space-y-2">
-                                            <div className="flex items-center justify-between text-[11px] text-th-muted"><span>Program progress</span><Icon name="layers" className="w-3.5 h-3.5 text-th-accent" /></div>
-                                            <div className="text-lg font-extrabold text-white tabular-nums">{programDone} / {activeSessions.length}</div>
-                                            <div className="w-full bg-th-bg h-1.5 rounded-full overflow-hidden"><div className="bg-th-accent h-full rounded-full" style={{ width: `${activeSessions.length ? (programDone / activeSessions.length) * 100 : 0}%` }}></div></div>
+                                        <div className="p-3 rounded-lg bg-th-card border border-th-line space-y-1.5">
+                                            <div className="text-[11px] text-th-muted">Training streak</div>
+                                            <div className="text-2xl font-bold text-white tabular-nums leading-none">{stats.streak}<span className="text-xs font-medium text-th-muted ml-1">{stats.streak === 1 ? 'week' : 'weeks'}</span></div>
                                         </div>
-                                        <div className="p-4 rounded-xl bg-th-card border border-th-line space-y-2">
-                                            <div className="flex items-center justify-between text-[11px] text-th-muted"><span>This week</span><Icon name="check-circle-2" className="w-3.5 h-3.5 text-[#31D583]" /></div>
-                                            <div className="text-lg font-extrabold text-white tabular-nums">{weekSessions.filter(x => x.status === 'completed').length} / {weekSessions.length}</div>
-                                            <div className="flex items-center gap-1">{weekSessions.map(x => <div key={x.key} className={`h-1.5 flex-1 rounded-full ${x.status === 'completed' ? 'bg-[#31D583]' : 'bg-th-line'}`}></div>)}</div>
+                                        <div className="p-3 rounded-lg bg-th-card border border-th-line space-y-1.5">
+                                            <div className="text-[11px] text-th-muted">Weekly volume</div>
+                                            <div className="text-2xl font-bold text-white tabular-nums leading-none">{Math.round(showUnit(stats.weekVolumeLb)).toLocaleString()}<span className="text-xs font-medium text-th-muted ml-1">{userSettings.unit}</span></div>
                                         </div>
+                                        {activeProgram && (<>
+                                        <div className="p-3 rounded-lg bg-th-card border border-th-line space-y-1.5">
+                                            <div className="flex items-center justify-between text-[11px] text-th-muted"><span>Program progress</span><Icon name="layers" className="w-3.5 h-3.5" /></div>
+                                            <div className="text-2xl font-bold text-white tabular-nums leading-none">{programDone}<span className="text-xs font-medium text-th-muted"> / {activeSessions.length}</span></div>
+                                            <div className="w-full bg-th-line h-1 rounded-full overflow-hidden"><div className="bg-th-accent h-full rounded-full bar-fill" style={{ width: `${activeSessions.length ? (programDone / activeSessions.length) * 100 : 0}%` }}></div></div>
+                                        </div>
+                                        <div className="p-3 rounded-lg bg-th-card border border-th-line space-y-1.5">
+                                            <div className="flex items-center justify-between text-[11px] text-th-muted"><span>This week</span><Icon name="check-circle-2" className="w-3.5 h-3.5" /></div>
+                                            <div className="text-2xl font-bold text-white tabular-nums leading-none">{weekSessions.filter(x => x.status === 'completed').length}<span className="text-xs font-medium text-th-muted"> / {weekSessions.length}</span></div>
+                                            <div className="flex items-center gap-1">{weekSessions.map(x => <div key={x.key} className={`h-1 flex-1 rounded-full ${x.status === 'completed' ? 'bg-th-accent' : 'bg-th-line'}`}></div>)}</div>
+                                        </div>
+                                        </>)}
+                                    </div>
+                                )}
+
+                                {stats.prs.length > 0 && (
+                                    <div className="bg-th-card border border-th-line rounded-lg divide-y divide-th-line">
+                                        <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-th-muted">Recent personal records</div>
+                                        {stats.prs.map((p, i) => (
+                                            <div key={i} className="px-3 py-2.5 flex items-center justify-between gap-3">
+                                                <div className="min-w-0"><div className="text-sm font-bold text-white truncate">{p.name}</div><div className="text-[11px] text-th-muted tabular-nums">{fmtShort(p.date)}</div></div>
+                                                <div className="text-base font-bold text-th-accent tabular-nums shrink-0">{Math.round(showUnit(p.lb) * 10) / 10} {userSettings.unit} × {p.reps}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {upcoming.length > 0 && (
+                                    <div className="bg-th-card border border-th-line rounded-lg divide-y divide-th-line">
+                                        <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-th-muted">Upcoming workouts</div>
+                                        {upcoming.map(u => (
+                                            <button key={u.key} onClick={() => setActiveNav('Calendar')} className="w-full px-3 py-2.5 min-h-[44px] flex items-center justify-between gap-3 text-left">
+                                                <span className="text-sm font-bold text-white truncate">{u.label}<span className="text-th-muted font-normal text-[11px] tabular-nums"> · W{u.week} D{u.day}</span></span>
+                                                <span className="text-[11px] text-th-muted tabular-nums shrink-0">{u.plannedDate ? fmtShort(u.plannedDate) : ''}</span>
+                                            </button>
+                                        ))}
                                     </div>
                                 )}
 
@@ -1102,7 +1194,7 @@
                                     const st = progressOf(openProgramId).status, id = openProgramId;
                                     const btn = 'w-full min-h-[48px] rounded-xl text-sm font-black ';
                                     if (st === 'not_started') return <button onClick={() => requestStartProgram(id)} className={btn + 'bg-th-accent text-white'}>Start Program</button>;
-                                    if (st === 'completed') return <div className="text-xs font-bold text-[#31D583] inline-flex items-center gap-1.5"><Icon name="check" className="w-3.5 h-3.5 shrink-0" /> All workouts completed</div>;
+                                    if (st === 'completed') return <div className="text-xs font-bold text-th-accent inline-flex items-center gap-1.5"><Icon name="check" className="w-3.5 h-3.5 shrink-0" /> All workouts completed</div>;
                                     return (
                                         <div className="flex gap-2">
                                             <button onClick={() => resumeProgram(id)} className={btn + 'flex-1 bg-th-accent text-white'}>Resume Program</button>
@@ -1123,7 +1215,7 @@
                                 <input ref={pdfInputRef} type="file" multiple className="hidden" onChange={e => { handlePdfFiles(e.target.files); e.target.value = ''; }} />
                                 {importReport && (
                                     <div className="bg-th-card border border-th-line rounded-xl p-3 space-y-1.5">
-                                        {importReport.map((r, i) => <div key={i} className={`text-[11px] leading-snug ${r.ok ? 'text-[#31D583]' : 'text-[#F43F5E]'}`}><Icon name={r.ok ? 'check' : 'x'} className="w-3 h-3 inline -mt-0.5 mr-1" />{r.file}: {r.msg}</div>)}
+                                        {importReport.map((r, i) => <div key={i} className={`text-[11px] leading-snug ${r.ok ? 'text-th-accent' : 'text-[#F43F5E]'}`}><Icon name={r.ok ? 'check' : 'x'} className="w-3 h-3 inline -mt-0.5 mr-1" />{r.file}: {r.msg}</div>)}
                                         <button onClick={() => setImportReport(null)} className="text-xs text-th-muted min-h-[44px]">Dismiss</button>
                                     </div>
                                 )}
@@ -1230,7 +1322,7 @@
                             </span>
                         </button>
                     )}
-                    <nav aria-label="Bottom Navigation" className="app-nav bg-th-bg2/95 backdrop-blur-xl border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom md:fixed md:inset-y-0 md:left-0 md:w-60 md:flex-col md:items-stretch md:justify-start md:gap-0.5 md:border-t-0 md:border-r md:px-3 md:py-5 md:bg-th-bg2">
+                    <nav aria-label="Bottom Navigation" className="app-nav bg-th-bg2/95 border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom md:fixed md:inset-y-0 md:left-0 md:w-60 md:flex-col md:items-stretch md:justify-start md:gap-0.5 md:border-t-0 md:border-r md:px-3 md:py-5 md:bg-th-bg2">
                         <div className="hidden md:flex items-center gap-2.5 px-2 pb-5 mb-2 border-b border-th-line">
                             <div className="w-9 h-9 rounded-lg bg-th-accent flex items-center justify-center shrink-0"><Icon name="dumbbell" className="w-5 h-5 text-th-on-accent" /></div>
                             <div className="min-w-0">

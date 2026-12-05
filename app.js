@@ -49,6 +49,19 @@ const Icon = ({
 });
 const EXERCISE_LIBRARY = [];
 const THEMES = {
+  iron: {
+    name: 'Iron',
+    bg: '#090A0B',
+    bg2: '#111315',
+    card: '#181B1E',
+    elevated: '#202428',
+    line: '#292D31',
+    accent: '#B5F23D',
+    accentHover: '#C7F760',
+    ink: '#F4F5F2',
+    muted: '#92989D',
+    onAccent: '#090A0B'
+  },
   command: {
     name: 'Command',
     bg: '#0B0F14',
@@ -141,7 +154,7 @@ const THEMES = {
     onAccent: '#140E02'
   }
 };
-const DEFAULT_THEME = 'command';
+const DEFAULT_THEME = 'iron';
 const LEGACY_THEME_KEYS = {
   blue: 'ember',
   emerald: 'steel',
@@ -171,14 +184,14 @@ const applyTheme = key => {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.bg);
 };
-const SKIN_VERSION = 'command1';
+const SKIN_VERSION = 'iron1';
 const startTheme = () => {
   const t = resolveTheme(STORED.selectedTheme);
   let moved = false;
   try {
     moved = localStorage.getItem('stronger_skin') === SKIN_VERSION;
   } catch (e) {}
-  return !moved && (t === 'ember' || t === 'fitbod') ? 'command' : t;
+  return !moved && (t === 'ember' || t === 'fitbod' || t === 'command') ? 'iron' : t;
 };
 const INITIAL_WORKOUT_LOGS = [];
 const restLabel = r => r ? r.raw.replace(/MIN$/i, ' min').toLowerCase().replace(/\s+/g, ' ') : 'unspecified';
@@ -190,7 +203,7 @@ const STATUS_META = {
   },
   in_progress: {
     label: 'In Progress',
-    cls: 'bg-th-accent/20 text-th-accent'
+    cls: 'bg-white/10 text-th-ink'
   },
   paused: {
     label: 'Paused',
@@ -198,7 +211,7 @@ const STATUS_META = {
   },
   completed: {
     label: 'Completed',
-    cls: 'bg-[#31D583]/20 text-[#31D583]'
+    cls: 'bg-th-accent/20 text-th-accent'
   }
 };
 const StatusBadge = ({
@@ -239,9 +252,9 @@ const ProgramCard = ({
   }, m.level)), React.createElement("div", {
     className: "flex items-center justify-between text-[11px]"
   }, isActive ? React.createElement("span", {
-    className: "font-bold text-[#31D583] inline-flex items-center gap-1.5"
+    className: "font-bold text-th-accent inline-flex items-center gap-1.5"
   }, React.createElement("span", {
-    className: "w-1.5 h-1.5 rounded-full bg-[#31D583]"
+    className: "w-1.5 h-1.5 rounded-full bg-th-accent"
   }), "Active program") : React.createElement("span", {
     className: "text-th-muted"
   }, "Level, focus & equipment: unspecified in source"), flagged > 0 && React.createElement("span", {
@@ -377,7 +390,7 @@ const ProgramDetail = ({
     className: "w-4 h-4 inline"
   }))), showInstr && program.instructions.map((sec, si) => React.createElement("div", {
     key: si,
-    className: "bg-th-card border border-th-line rounded-xl"
+    className: "bg-th-card border border-th-line rounded-xl reveal"
   }, React.createElement("button", {
     onClick: () => setOpenSection(openSection === si ? null : si),
     className: "w-full min-h-[44px] px-4 flex items-center justify-between text-left text-xs font-bold text-white"
@@ -411,6 +424,121 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const fmtShort = s => {
   const d = parseDate(s);
   return `${WEEKDAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+};
+const LB_PER_KG = 2.20462;
+const weekStartOf = s => addDays(s, -((parseDate(s).getDay() + 6) % 7));
+const dashStats = (logs, today) => {
+  const weeks = {};
+  logs.forEach(l => {
+    const w = weeks[weekStartOf(l.date)] = weeks[weekStartOf(l.date)] || {
+      n: 0,
+      vol: 0
+    };
+    w.n++;
+    w.vol += l.totalVolumeLb || 0;
+  });
+  const thisWeek = weekStartOf(today);
+  let streak = 0,
+    k = weeks[thisWeek] ? thisWeek : addDays(thisWeek, -7);
+  while (weeks[k]) {
+    streak++;
+    k = addDays(k, -7);
+  }
+  const lbOf = x => (x.weight || 0) * (x.unit === 'kg' ? LB_PER_KG : 1);
+  const top = {},
+    prs = [];
+  logs.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(l => l.exercises.forEach(e => {
+    const work = e.sets.filter(x => x.type !== 'warmup' && x.reps > 0 && lbOf(x) > 0);
+    if (!work.length) return;
+    const b = work.reduce((a, c) => lbOf(c) > lbOf(a) ? c : a);
+    if (top[e.name] !== undefined && lbOf(b) > top[e.name]) prs.push({
+      name: e.name,
+      date: l.date,
+      lb: lbOf(b),
+      reps: b.reps
+    });
+    top[e.name] = Math.max(top[e.name] || 0, lbOf(b));
+  }));
+  return {
+    weeks,
+    thisWeek,
+    streak,
+    weekVolumeLb: (weeks[thisWeek] || {
+      vol: 0
+    }).vol,
+    prs: prs.reverse().slice(0, 3)
+  };
+};
+const LineChart = ({
+  points,
+  unit
+}) => {
+  const W = 320,
+    H = 130,
+    L = 34,
+    B = 18,
+    T = 8,
+    R = 8;
+  const vals = points.map(p => p.value),
+    lo = Math.min(...vals),
+    hi = Math.max(...vals),
+    span = hi - lo || 1;
+  const x = i => L + (points.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (points.length - 1));
+  const y = v => T + (1 - (v - lo) / span) * (H - T - B);
+  const grid = [lo, lo + span / 2, hi];
+  return React.createElement("svg", {
+    viewBox: `0 0 ${W} ${H}`,
+    className: "w-full",
+    role: "img",
+    "aria-label": `Best set weight over time, ${points.length} sessions`
+  }, grid.map((g, i) => React.createElement("g", {
+    key: i
+  }, React.createElement("line", {
+    x1: L,
+    x2: W - R,
+    y1: y(g),
+    y2: y(g),
+    stroke: "rgb(var(--c-line))",
+    strokeWidth: "1"
+  }), React.createElement("text", {
+    x: L - 4,
+    y: y(g) + 3,
+    textAnchor: "end",
+    fontSize: "9",
+    fill: "rgb(var(--c-muted))",
+    className: "tabular-nums"
+  }, Math.round(g)))), points.length > 1 && React.createElement("polyline", {
+    points: points.map((p, i) => `${x(i)},${y(p.value)}`).join(' '),
+    fill: "none",
+    stroke: "rgb(var(--c-accent))",
+    strokeWidth: "2",
+    strokeLinejoin: "round",
+    strokeLinecap: "round"
+  }), points.map((p, i) => React.createElement("circle", {
+    key: i,
+    cx: x(i),
+    cy: y(p.value),
+    r: "3",
+    fill: "rgb(var(--c-accent))"
+  })), React.createElement("text", {
+    x: x(0),
+    y: H - 4,
+    textAnchor: points.length > 1 ? 'start' : 'middle',
+    fontSize: "9",
+    fill: "rgb(var(--c-muted))"
+  }, points[0].label), points.length > 1 && React.createElement("text", {
+    x: x(points.length - 1),
+    y: H - 4,
+    textAnchor: "end",
+    fontSize: "9",
+    fill: "rgb(var(--c-muted))"
+  }, points[points.length - 1].label), React.createElement("text", {
+    x: W - R,
+    y: T + 2,
+    textAnchor: "end",
+    fontSize: "9",
+    fill: "rgb(var(--c-muted))"
+  }, unit));
 };
 const normName = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const sessionKeyOf = (week, day) => `w${week}d${day}`;
@@ -576,7 +704,7 @@ const CalendarView = ({
   });
   const logDates = new Set(logs.map(l => l.date));
   const nextKey = (sessions.find(s => s.status === 'planned') || {}).key;
-  const dotCls = s => s.status === 'completed' ? 'bg-[#31D583]' : s.status === 'skipped' ? 'bg-th-muted' : s.missed ? 'bg-[#F43F5E]' : 'bg-th-accent';
+  const dotCls = s => s.status === 'completed' ? 'bg-th-accent' : s.status === 'skipped' ? 'bg-th-muted' : s.missed ? 'bg-[#F43F5E]' : 'bg-th-accent';
   const daySessions = byDate[selected] || [];
   const doneCount = sessions.filter(s => s.status === 'completed').length;
   const nextSession = sessions.find(s => s.status === 'planned');
@@ -647,7 +775,7 @@ const CalendarView = ({
   }, React.createElement("span", null, React.createElement("span", {
     className: "inline-block w-2 h-2 rounded-full bg-th-accent mr-1"
   }), "Scheduled"), React.createElement("span", null, React.createElement("span", {
-    className: "inline-block w-2 h-2 rounded-full bg-[#31D583] mr-1"
+    className: "inline-block w-2 h-2 rounded-full bg-th-accent mr-1"
   }), "Completed"), React.createElement("span", null, React.createElement("span", {
     className: "inline-block w-2 h-2 rounded-full bg-[#F43F5E] mr-1"
   }), "Missed"), React.createElement("span", null, React.createElement("span", {
@@ -670,7 +798,7 @@ const CalendarView = ({
   }, "Week ", s.week, s.deload ? ' (deload)' : '', " \xB7 Day ", s.day, " \xB7 ", s.exercises.length, " exercises"), s.rescheduled && React.createElement("div", {
     className: "text-[10px] text-[#F59E0B]"
   }, "Rescheduled"), s.status === 'completed' && React.createElement("div", {
-    className: "text-[10px] text-[#31D583]"
+    className: "text-[10px] text-th-accent"
   }, "Completed ", s.completedDate, s.completedDate !== s.plannedDate ? ` (planned ${s.plannedDate})` : ''), s.missed && React.createElement("div", {
     className: "text-[10px] text-[#F43F5E]"
   }, "Missed \u2014 still pending; nothing was skipped automatically"), s.status === 'skipped' && React.createElement("div", {
@@ -736,7 +864,7 @@ const SubstituteModal = ({
     className: "text-white font-bold"
   }, item.name, " \xB7 ", item.prescribed.workingSets ?? '?', " \xD7 ", item.prescribed.reps ?? '?')), item.substitution && React.createElement("button", {
     onClick: onRestore,
-    className: "w-full min-h-[44px] rounded-xl bg-th-elevated border border-[#31D583]/40 text-[#31D583] text-xs font-bold"
+    className: "w-full min-h-[44px] rounded-xl bg-th-elevated border border-th-accent/40 text-th-accent text-xs font-bold"
   }, "Restore original: ", item.name), (item.prescribed.sourceGuidance || []).length > 0 && React.createElement("div", {
     className: "bg-th-bg border border-th-line rounded-xl p-3 space-y-1.5"
   }, React.createElement("div", {
@@ -904,6 +1032,19 @@ const ProgramProgress = ({
   const exNames = Object.keys(perf).sort();
   const chosen = perf[exName] ? exName : exNames[0];
   const series = chosen ? perf[chosen] : [];
+  const dash = dashStats(logs, todayStr());
+  const conWeeks = Array.from({
+    length: 8
+  }, (_, i) => {
+    const k = addDays(dash.thisWeek, -7 * (7 - i));
+    return {
+      k,
+      n: (dash.weeks[k] || {
+        n: 0
+      }).n
+    };
+  });
+  const maxN = Math.max(1, ...conWeeks.map(w => w.n));
   const prWeight = series.length ? Math.max(...series.map(x => x.weight)) : 0;
   const deloadLines = program ? [...(program.weeks.filter(w => w.deload).length ? [`Deload week(s): ${program.weeks.filter(w => w.deload).map(w => w.week).join(', ')}`] : []), ...program.instructions.flatMap(sec => sec.lines.filter(l => /deload/i.test(l)).map(l => `${sec.page ? 'p.' + sec.page : sec.title || 'note'}: ${l}`))] : [];
   return React.createElement("div", {
@@ -934,7 +1075,7 @@ const ProgramProgress = ({
   }).week, " of ", program.weeks.length, " \xB7 ", done, " of ", sessions.length, " workouts completed", skipped ? ` · ${skipped} skipped` : ''), React.createElement("div", {
     className: "w-full bg-th-bg h-2 rounded-full overflow-hidden"
   }, React.createElement("div", {
-    className: "bg-[#31D583] h-full",
+    className: "bg-th-accent h-full bar-fill",
     style: {
       width: `${sessions.length ? done / sessions.length * 100 : 0}%`
     }
@@ -949,20 +1090,48 @@ const ProgramProgress = ({
   }, "Training volume (working sets you logged)"), weekKeys.length === 0 ? React.createElement("div", {
     className: "text-[11px] text-th-muted"
   }, "No logged workouts yet.") : React.createElement("div", {
-    className: "h-32 flex items-end gap-2"
+    className: "flex gap-2"
+  }, React.createElement("div", {
+    className: "flex flex-col justify-between h-32 pb-5 text-[9px] text-th-muted tabular-nums text-right shrink-0"
+  }, React.createElement("span", null, Math.round(toUnit(maxVol)).toLocaleString()), React.createElement("span", null, "0")), React.createElement("div", {
+    className: "h-32 flex-1 flex items-end gap-2 border-b border-th-line",
+    style: {
+      backgroundImage: 'linear-gradient(rgb(var(--c-line)) 1px, transparent 1px)',
+      backgroundSize: '100% 50%',
+      backgroundRepeat: 'no-repeat'
+    }
   }, weekKeys.map(k => React.createElement("div", {
     key: k,
     className: "flex-1 flex flex-col items-center justify-end h-full gap-1"
   }, React.createElement("div", {
-    className: "w-full bg-th-accent rounded-t-sm",
+    className: "w-full bg-th-accent rounded-t-sm bar-fill",
     style: {
       height: `${Math.max(4, byWeek[k] / maxVol * 80)}%`
     }
   }), React.createElement("div", {
-    className: "text-[10px] text-th-muted"
-  }, k)))), weekKeys.length > 0 && React.createElement("div", {
+    className: "text-[10px] text-th-muted tabular-nums"
+  }, k))))), weekKeys.length > 0 && React.createElement("div", {
     className: "text-[10px] text-th-muted"
   }, "Total ", Math.round(toUnit(Object.values(byWeek).reduce((a, b) => a + b, 0))).toLocaleString(), " ", unit)), React.createElement("div", {
+    className: "bg-th-card border border-th-line rounded-xl p-4 space-y-2"
+  }, React.createElement("div", {
+    className: "text-xs font-bold text-white"
+  }, "Consistency ", React.createElement("span", {
+    className: "text-th-muted font-normal"
+  }, "\xB7 workouts per week, last 8 weeks")), React.createElement("div", {
+    className: "h-16 flex items-end gap-1.5"
+  }, conWeeks.map(w => React.createElement("div", {
+    key: w.k,
+    className: "flex-1 flex flex-col items-center justify-end h-full gap-1",
+    title: `Week of ${fmtShort(w.k)}: ${w.n}`
+  }, React.createElement("div", {
+    className: `w-full rounded-t-sm bar-fill ${w.n ? 'bg-th-accent' : 'bg-th-line'}`,
+    style: {
+      height: `${w.n ? Math.max(12, w.n / maxN * 100) : 6}%`
+    }
+  })))), React.createElement("div", {
+    className: "flex justify-between text-[10px] text-th-muted tabular-nums"
+  }, React.createElement("span", null, fmtShort(conWeeks[0].k)), React.createElement("span", null, dash.streak, " week streak"), React.createElement("span", null, "this week"))), React.createElement("div", {
     className: "bg-th-card border border-th-line rounded-xl p-4 space-y-2"
   }, React.createElement("div", {
     className: "text-xs font-bold text-white"
@@ -975,7 +1144,13 @@ const ProgramProgress = ({
   }, exNames.map(n => React.createElement("option", {
     key: n,
     value: n
-  }, n))), series.map((x, i) => React.createElement("div", {
+  }, n))), React.createElement(LineChart, {
+    points: series.map(x => ({
+      label: fmtShort(x.date),
+      value: toUnit(x.unit === 'kg' ? x.weight * LB_PER_KG : x.weight)
+    })),
+    unit: unit
+  }), series.map((x, i) => React.createElement("div", {
     key: i,
     className: "flex justify-between text-[11px]"
   }, React.createElement("span", {
@@ -1093,6 +1268,9 @@ function App() {
   const curWeekNum = nextProgramSession ? nextProgramSession.week : activeSessions.length ? activeSessions[activeSessions.length - 1].week : null;
   const weekSessions = activeSessions.filter(x => x.week === curWeekNum);
   const programDone = activeSessions.filter(x => x.status === 'completed').length;
+  const stats = useMemo(() => dashStats(workoutLogs, todayStr()), [workoutLogs]);
+  const upcoming = activeSessions.filter(x => x.status === 'planned' && x !== nextProgramSession).slice(0, 3);
+  const showUnit = lb => userSettings.unit === 'kg' ? lb / LB_PER_KG : lb;
   const daysSince = iso => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
   const hasData = Object.keys(library.programs).length > 0 || workoutLogs.length > 0;
   const showBackupReminder = hasData && !(userSettings.backupSnoozeUntil && userSettings.backupSnoozeUntil > Date.now()) && (!userSettings.lastBackupAt || daysSince(userSettings.lastBackupAt) >= 7);
@@ -1755,9 +1933,9 @@ function App() {
         isTech = cat === 'technique';
       const header = setIdx === 0 || catOf(item.sets[setIdx - 1]) !== cat;
       const word = isWarm ? 'Warm-up' : st.type === 'drop' ? 'Drop' : st.type === 'myo' ? 'Myo-rep' : st.extra ? 'Extra' : 'Working';
-      const rowCls = isWarm ? st.completed ? 'bg-th-elevated border-dashed border-th-line' : 'bg-th-bg/40 border-dashed border-th-line' : (st.completed ? 'bg-[#31D583]/10 border-[#31D583]/30' : 'bg-th-bg border-th-line') + ' border-l-4 ' + (isTech ? 'border-l-[#F59E0B]' : 'border-l-th-accent');
+      const rowCls = isWarm ? st.completed ? 'bg-th-elevated border-dashed border-th-line' : 'bg-th-bg/40 border-dashed border-th-line' : (st.completed ? 'bg-th-accent/10 border-th-accent/30' : 'bg-th-bg border-th-line') + ' border-l-4 ' + (isTech ? 'border-l-[#F59E0B]' : st.completed ? 'border-l-th-accent' : 'border-l-th-line');
       const wordCls = isWarm ? 'text-th-muted' : isTech ? 'text-[#F59E0B]' : 'text-th-accent';
-      const doneCls = isWarm ? 'bg-th-muted text-th-bg' : 'bg-[#31D583] text-th-bg';
+      const doneCls = (isWarm ? 'bg-th-muted text-th-bg' : 'bg-th-accent text-th-on-accent') + ' set-done';
       return React.createElement(React.Fragment, {
         key: st.id
       }, header && React.createElement("div", {
@@ -1783,7 +1961,7 @@ function App() {
         onChange: e => updateSet(exIdx, setIdx, {
           weight: e.target.value
         }),
-        className: "w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold"
+        className: "w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold text-xl"
       }), React.createElement("input", {
         type: "number",
         inputMode: "numeric",
@@ -1793,7 +1971,7 @@ function App() {
         onChange: e => updateSet(exIdx, setIdx, {
           reps: e.target.value
         }),
-        className: "w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold"
+        className: "w-full min-w-0 min-h-[44px] bg-th-card border border-th-line rounded-xl px-2 text-center text-white tabular-nums font-bold text-xl"
       }), React.createElement("button", {
         onClick: () => toggleProgramSet(exIdx, setIdx),
         "aria-label": `Complete set (${word} ${st.setNumber})`,
@@ -1835,13 +2013,13 @@ function App() {
   return React.createElement("div", {
     className: "bg-th-bg text-th-ink min-h-screen flex flex-col w-full font-sans antialiased pb-24 md:pb-0 md:pl-60"
   }, React.createElement("header", {
-    className: "px-4 md:px-8 py-2.5 border-b border-th-line bg-th-bg2/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3 safe-top"
+    className: "px-4 md:px-8 py-2.5 border-b border-th-line bg-th-bg2/90 sticky top-0 z-30 flex items-center justify-between gap-3 safe-top"
   }, React.createElement("div", {
     className: "hidden md:block min-w-0"
   }, React.createElement("h1", {
     className: "text-base font-bold tracking-tight text-th-ink truncate"
   }, activeNav), React.createElement("p", {
-    className: "text-[11px] text-th-muted font-mono tabular-nums"
+    className: "text-[11px] text-th-muted tabular-nums"
   }, new Date().toLocaleDateString(undefined, {
     weekday: 'short',
     month: 'short',
@@ -1865,7 +2043,7 @@ function App() {
     "aria-label": "Settings",
     className: "w-11 h-11 md:w-9 md:h-9 rounded-full bg-th-elevated border border-th-line text-th-ink font-bold flex items-center justify-center text-xs cursor-pointer hover:border-th-accent transition-colors"
   }, (userSettings.name || 'S')[0].toUpperCase()))), activeSession && workoutOpen && React.createElement("div", {
-    className: "fixed inset-0 z-50 bg-th-bg/95 backdrop-blur-xl overflow-y-auto safe-bottom"
+    className: "fixed inset-0 z-50 bg-th-bg overflow-y-auto safe-bottom"
   }, React.createElement("div", {
     className: "fixed top-0 left-0 right-0 z-30 bg-th-bg",
     style: {
@@ -1899,7 +2077,7 @@ function App() {
     }, Math.floor(elapsedSeconds / 60), "m ", elapsedSeconds % 60, "s"), React.createElement("div", {
       className: "text-[11px] text-th-muted tabular-nums truncate"
     }, "Rest ", React.createElement("strong", {
-      className: "text-[#31D583]"
+      className: "text-th-accent"
     }, fmtClock(timerSeconds)), " \xB7 ", done, "/", work.length, " sets")), React.createElement("button", {
       onClick: () => {
         setWorkoutOpen(false);
@@ -1912,7 +2090,7 @@ function App() {
       className: "w-3.5 h-3.5 shrink-0"
     }), " Home"), React.createElement("button", {
       onClick: requestFinish,
-      className: "px-3 min-h-[44px] rounded-xl bg-[#31D583] hover:bg-[#25B86F] text-th-bg text-xs font-black shrink-0"
+      className: "px-3 min-h-[44px] rounded-xl bg-th-accent hover:bg-th-accent-hover text-th-on-accent text-xs font-black shrink-0"
     }, "Finish"), React.createElement("button", {
       onClick: () => setConfirmDiscard(true),
       "aria-label": "Discard workout",
@@ -1966,9 +2144,11 @@ function App() {
     className: "bg-th-card border border-th-accent/40 rounded-xl p-4 space-y-2"
   }, React.createElement("div", {
     className: "text-[10px] font-bold uppercase tracking-wider text-th-accent"
-  }, "Active program \xB7 ", activeProgram.name), nextProgramSession ? React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "text-sm font-black text-white"
-  }, "Week ", nextProgramSession.week, " \xB7 Day ", nextProgramSession.day, " \xB7 ", nextProgramSession.label), React.createElement("div", {
+  }, nextProgramSession && nextProgramSession.plannedDate === todayStr() ? 'Today' : 'Up next', " \xB7 Active program \xB7 ", activeProgram.name), nextProgramSession ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "text-xl font-bold text-white leading-tight"
+  }, nextProgramSession.label), React.createElement("div", {
+    className: "text-xs text-th-muted tabular-nums"
+  }, "Week ", nextProgramSession.week, " \xB7 Day ", nextProgramSession.day), React.createElement("div", {
     className: "text-[11px] text-th-muted"
   }, nextProgramSession.plannedDate ? nextProgramSession.plannedDate === todayStr() ? 'Scheduled today' : nextProgramSession.missed ? `Missed — was planned ${fmtShort(nextProgramSession.plannedDate)} (still pending)` : `Planned ${fmtShort(nextProgramSession.plannedDate)}` : ''), React.createElement("div", {
     className: "flex gap-2 pt-1"
@@ -1991,7 +2171,7 @@ function App() {
     }
   }, weekSessions.map(ws => {
     const isToday = ws.plannedDate === todayStr();
-    const cls = ws.status === 'completed' ? 'bg-[#31D583]/20 border-[#31D583]/50 text-[#31D583]' : ws.status === 'skipped' ? 'bg-th-elevated border-th-line text-th-muted' : ws.missed ? 'bg-[#F43F5E]/15 border-[#F43F5E]/50 text-[#F43F5E]' : isToday ? 'bg-th-accent/20 border-th-accent text-white' : 'bg-th-bg border-th-line text-th-muted';
+    const cls = ws.status === 'completed' ? 'bg-th-accent/20 border-th-accent/50 text-th-accent' : ws.status === 'skipped' ? 'bg-th-elevated border-th-line text-th-muted' : ws.missed ? 'bg-[#F43F5E]/15 border-[#F43F5E]/50 text-[#F43F5E]' : isToday ? 'bg-th-accent/20 border-th-accent text-white' : 'bg-th-bg border-th-line text-th-muted';
     return React.createElement("button", {
       key: ws.key,
       onClick: () => setActiveNav('Calendar'),
@@ -2005,39 +2185,88 @@ function App() {
     }) : `D${ws.day}`), React.createElement("span", {
       className: "truncate w-full text-center"
     }, ws.plannedDate ? fmtShort(ws.plannedDate).split(' ')[0] : ''));
-  })))), activeProgram && React.createElement("div", {
+  })))), (activeProgram || workoutLogs.length > 0) && React.createElement("div", {
     className: "grid grid-cols-2 gap-3"
   }, React.createElement("div", {
-    className: "p-4 rounded-xl bg-th-card border border-th-line space-y-2"
+    className: "p-3 rounded-lg bg-th-card border border-th-line space-y-1.5"
+  }, React.createElement("div", {
+    className: "text-[11px] text-th-muted"
+  }, "Training streak"), React.createElement("div", {
+    className: "text-2xl font-bold text-white tabular-nums leading-none"
+  }, stats.streak, React.createElement("span", {
+    className: "text-xs font-medium text-th-muted ml-1"
+  }, stats.streak === 1 ? 'week' : 'weeks'))), React.createElement("div", {
+    className: "p-3 rounded-lg bg-th-card border border-th-line space-y-1.5"
+  }, React.createElement("div", {
+    className: "text-[11px] text-th-muted"
+  }, "Weekly volume"), React.createElement("div", {
+    className: "text-2xl font-bold text-white tabular-nums leading-none"
+  }, Math.round(showUnit(stats.weekVolumeLb)).toLocaleString(), React.createElement("span", {
+    className: "text-xs font-medium text-th-muted ml-1"
+  }, userSettings.unit))), activeProgram && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "p-3 rounded-lg bg-th-card border border-th-line space-y-1.5"
   }, React.createElement("div", {
     className: "flex items-center justify-between text-[11px] text-th-muted"
   }, React.createElement("span", null, "Program progress"), React.createElement(Icon, {
     name: "layers",
-    className: "w-3.5 h-3.5 text-th-accent"
+    className: "w-3.5 h-3.5"
   })), React.createElement("div", {
-    className: "text-lg font-extrabold text-white tabular-nums"
-  }, programDone, " / ", activeSessions.length), React.createElement("div", {
-    className: "w-full bg-th-bg h-1.5 rounded-full overflow-hidden"
+    className: "text-2xl font-bold text-white tabular-nums leading-none"
+  }, programDone, React.createElement("span", {
+    className: "text-xs font-medium text-th-muted"
+  }, " / ", activeSessions.length)), React.createElement("div", {
+    className: "w-full bg-th-line h-1 rounded-full overflow-hidden"
   }, React.createElement("div", {
-    className: "bg-th-accent h-full rounded-full",
+    className: "bg-th-accent h-full rounded-full bar-fill",
     style: {
       width: `${activeSessions.length ? programDone / activeSessions.length * 100 : 0}%`
     }
   }))), React.createElement("div", {
-    className: "p-4 rounded-xl bg-th-card border border-th-line space-y-2"
+    className: "p-3 rounded-lg bg-th-card border border-th-line space-y-1.5"
   }, React.createElement("div", {
     className: "flex items-center justify-between text-[11px] text-th-muted"
   }, React.createElement("span", null, "This week"), React.createElement(Icon, {
     name: "check-circle-2",
-    className: "w-3.5 h-3.5 text-[#31D583]"
+    className: "w-3.5 h-3.5"
   })), React.createElement("div", {
-    className: "text-lg font-extrabold text-white tabular-nums"
-  }, weekSessions.filter(x => x.status === 'completed').length, " / ", weekSessions.length), React.createElement("div", {
+    className: "text-2xl font-bold text-white tabular-nums leading-none"
+  }, weekSessions.filter(x => x.status === 'completed').length, React.createElement("span", {
+    className: "text-xs font-medium text-th-muted"
+  }, " / ", weekSessions.length)), React.createElement("div", {
     className: "flex items-center gap-1"
   }, weekSessions.map(x => React.createElement("div", {
     key: x.key,
-    className: `h-1.5 flex-1 rounded-full ${x.status === 'completed' ? 'bg-[#31D583]' : 'bg-th-line'}`
-  })))))), activeNav === 'History' && React.createElement(HistoryView, {
+    className: `h-1 flex-1 rounded-full ${x.status === 'completed' ? 'bg-th-accent' : 'bg-th-line'}`
+  })))))), stats.prs.length > 0 && React.createElement("div", {
+    className: "bg-th-card border border-th-line rounded-lg divide-y divide-th-line"
+  }, React.createElement("div", {
+    className: "px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-th-muted"
+  }, "Recent personal records"), stats.prs.map((p, i) => React.createElement("div", {
+    key: i,
+    className: "px-3 py-2.5 flex items-center justify-between gap-3"
+  }, React.createElement("div", {
+    className: "min-w-0"
+  }, React.createElement("div", {
+    className: "text-sm font-bold text-white truncate"
+  }, p.name), React.createElement("div", {
+    className: "text-[11px] text-th-muted tabular-nums"
+  }, fmtShort(p.date))), React.createElement("div", {
+    className: "text-base font-bold text-th-accent tabular-nums shrink-0"
+  }, Math.round(showUnit(p.lb) * 10) / 10, " ", userSettings.unit, " \xD7 ", p.reps)))), upcoming.length > 0 && React.createElement("div", {
+    className: "bg-th-card border border-th-line rounded-lg divide-y divide-th-line"
+  }, React.createElement("div", {
+    className: "px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-th-muted"
+  }, "Upcoming workouts"), upcoming.map(u => React.createElement("button", {
+    key: u.key,
+    onClick: () => setActiveNav('Calendar'),
+    className: "w-full px-3 py-2.5 min-h-[44px] flex items-center justify-between gap-3 text-left"
+  }, React.createElement("span", {
+    className: "text-sm font-bold text-white truncate"
+  }, u.label, React.createElement("span", {
+    className: "text-th-muted font-normal text-[11px] tabular-nums"
+  }, " \xB7 W", u.week, " D", u.day)), React.createElement("span", {
+    className: "text-[11px] text-th-muted tabular-nums shrink-0"
+  }, u.plannedDate ? fmtShort(u.plannedDate) : ''))))), activeNav === 'History' && React.createElement(HistoryView, {
     logs: workoutLogs,
     unit: userSettings.unit
   }), activeNav === 'Program' && openProgramId && library.programs[openProgramId] && React.createElement(ProgramDetail, {
@@ -2056,7 +2285,7 @@ function App() {
       className: btn + 'bg-th-accent text-white'
     }, "Start Program");
     if (st === 'completed') return React.createElement("div", {
-      className: "text-xs font-bold text-[#31D583] inline-flex items-center gap-1.5"
+      className: "text-xs font-bold text-th-accent inline-flex items-center gap-1.5"
     }, React.createElement(Icon, {
       name: "check",
       className: "w-3.5 h-3.5 shrink-0"
@@ -2093,7 +2322,7 @@ function App() {
     className: "bg-th-card border border-th-line rounded-xl p-3 space-y-1.5"
   }, importReport.map((r, i) => React.createElement("div", {
     key: i,
-    className: `text-[11px] leading-snug ${r.ok ? 'text-[#31D583]' : 'text-[#F43F5E]'}`
+    className: `text-[11px] leading-snug ${r.ok ? 'text-th-accent' : 'text-[#F43F5E]'}`
   }, React.createElement(Icon, {
     name: r.ok ? 'check' : 'x',
     className: "w-3 h-3 inline -mt-0.5 mr-1"
@@ -2292,7 +2521,7 @@ function App() {
     className: "w-4 h-4"
   })))), React.createElement("nav", {
     "aria-label": "Bottom Navigation",
-    className: "app-nav bg-th-bg2/95 backdrop-blur-xl border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom md:fixed md:inset-y-0 md:left-0 md:w-60 md:flex-col md:items-stretch md:justify-start md:gap-0.5 md:border-t-0 md:border-r md:px-3 md:py-5 md:bg-th-bg2"
+    className: "app-nav bg-th-bg2/95 border-t border-th-line px-2 py-1.5 flex items-center justify-around safe-bottom md:fixed md:inset-y-0 md:left-0 md:w-60 md:flex-col md:items-stretch md:justify-start md:gap-0.5 md:border-t-0 md:border-r md:px-3 md:py-5 md:bg-th-bg2"
   }, React.createElement("div", {
     className: "hidden md:flex items-center gap-2.5 px-2 pb-5 mb-2 border-b border-th-line"
   }, React.createElement("div", {
